@@ -1,0 +1,395 @@
+% =====================================================================
+%  DEFENSA DE TEMA · ANÁLISIS DE VELOCIDAD · MEC-235 · UMSA
+%  Problema resuelto para el tribunal (formato del solucionario)
+%  ---------------------------------------------------------------------
+%  Compilar con XeLaTeX DOS veces desde esta carpeta:
+%       xelatex problema_resuelto.tex
+%       xelatex problema_resuelto.tex
+%  Usa ../libro/preambulo.tex y ../solucionario/estilo_solucionario.tex
+% =====================================================================
+\documentclass[11pt,letterpaper,oneside,openany]{book}
+
+\makeatletter
+\def\input@path{{../libro/}{../solucionario/}}
+\makeatother
+\PassOptionsToPackage{section,below}{placeins}
+\input{preambulo}
+\input{estilo_solucionario}
+\graphicspath{{./}{../solucionario/}}
+
+\newcommand{\documenttitlehf}{Mecanismos \textperiodcentered\ Defensa: análisis de velocidad}
+\newcommand{\coursecode}{MEC-235}
+\newcommand{\coursename}{UMSA}
+\renewcommand{\chaptertitlename}{Tema}
+
+\hypersetup{
+	pdftitle={Defensa de tema: Análisis de velocidad (MEC-235)},
+	pdfauthor={Alan Javier Quispe Paucara},
+	pdfsubject={Problema resuelto: velocidades de un manivela-balancín}
+}
+
+\begin{document}
+\frontmatter
+\input{portada_defensa}
+
+\mainmatter
+\ActivarPestanas
+\Examen{Análisis de velocidad: problema resuelto}{Velocidad}
+
+\begin{enunciado}
+Universidad Mayor de San Andrés\\
+Facultad de Ingeniería\\
+Ing. Mecánica . Ing. Mecatrónica
+
+\begin{center}
+	\textbf{MECANISMOS \quad Defensa de tema \quad Análisis de velocidad}
+\end{center}
+
+\textbf{Contexto.-} El robot anguila de Encinas y Nina (2026) nada con un solo motor ubicado en la cabeza. Cada uno de
+sus 8 módulos lleva un mecanismo de \textbf{cuatro barras manivela-balancín}: la manivela (elemento motriz) recibe el
+giro del motor y el balancín (eslabón de salida) mueve el siguiente segmento del cuerpo. El módulo se arma en
+\textbf{configuración abierta}.
+
+\begin{center}
+	\includegraphics[width=0.46\linewidth]{prototipo.png}\\[-2pt]
+	{\footnotesize Ilustración conceptual del prototipo (generada con IA a partir del paper).}
+\end{center}
+
+\textbf{Problema.-} Un módulo tiene las siguientes medidas: $a=6.29$\,mm (manivela $O_2A$); $b=40$\,mm (acoplador
+$AB$); $c=20$\,mm (balancín $O_4B$); $d=44.28$\,mm (bancada $O_2O_4$). El motor gira a 126\,rpm en sentido
+antihorario; en el instante analizado $\theta_2=60^\circ$.
+
+Calcular gráfica y analíticamente:
+
+\hspace*{0.6cm}\begin{tabular}{@{}p{6.6cm}p{7.4cm}@{}}
+	a) Dibujo a escala y ángulos interiores. & b) Velocidades en los nodos $A$ y $B$.\\[2pt]
+	c) Velocidades angulares $\omega_3$ y $\omega_4$. & d) Velocidad en el punto medio del balancín.\\[2pt]
+	\multicolumn{2}{@{}l}{e) Comprobar con los centros instantáneos $I_{13}$ e $I_{24}$.}
+\end{tabular}
+\end{enunciado}
+
+% ---------------------------------------------------------------------
+\SolucionExamen
+% ---------------------------------------------------------------------
+\PartePractica*
+
+\begin{Pregunta}{1}{Manivela-balancín de un módulo ($a=6.29$, $b=40$, $c=20$, $d=44.28$\,mm, $\theta_2=60^\circ$)}
+\Datos{$d=44.28$\,mm (eslabón 1, bancada $O_2O_4$); $a=6.29$\,mm (eslabón 2, manivela $O_2A$); $b=40$\,mm (eslabón 3,
+	acoplador $AB$); $c=20$\,mm (eslabón 4, balancín $O_4B$); $\theta_2=60^\circ$; $n=126$\,rpm antihorario.}
+\Solucion
+\begin{nota}
+	Los ángulos se miden desde el eje $+x$, que va de $O_2$ hacia $O_4$, en sentido antihorario; $\omega$ positivo es
+	antihorario. La velocidad de la manivela pasa de rpm a rad/s:
+	\[
+	\omega_2=\frac{2\pi n}{60}=\frac{2\pi(126)}{60}=13.195\ \text{rad/s}\quad(+,\ \text{antihorario})
+	\]
+\end{nota}
+
+\Paso{Clasificación (Grashof) y función de cada eslabón}
+$s=a=6.29$, $l=d=44.28$, $p=b=40$, $q=c=20$\,mm:
+\[
+s+l=6.29+44.28=50.57\ <\ p+q=40+20=60
+\]
+Es Grashof (clase I) y el más corto está junto a la bancada: \textbf{manivela-balancín}.
+\begin{Centro}
+	\begin{tabular}{clll}
+		\toprule
+		\textbf{Eslabón} & \textbf{Nombre} & \textbf{Medida} & \textbf{Función}\\
+		\midrule
+		1 & Bancada & $d=O_2O_4=44.28$\,mm & Fija: une los pivotes $O_2$ y $O_4$\\
+		2 & Manivela & $a=O_2A=6.29$\,mm & \textbf{Elemento motriz}: la gira el motor (360°)\\
+		3 & Acoplador & $b=AB=40$\,mm & Transmite el movimiento de $A$ a $B$\\
+		4 & Balancín & $c=O_4B=20$\,mm & \textbf{Salida}: oscila y mueve el siguiente segmento\\
+		\bottomrule
+	\end{tabular}
+\end{Centro}
+
+\Paso{a) Dibujo a escala con regla, compás y transportador}
+\begin{enumerate}[label=\arabic*)]
+	\item Con la regla se traza la bancada $O_2O_4=44.28$\,mm sobre el eje $x$.
+	\item Con el transportador en $O_2$ se marca $\theta_2=60^\circ$ y se mide la manivela $O_2A=6.29$\,mm.
+	\item Con el compás abierto en $b=40$\,mm y centro en $A$ se traza un arco.
+	\item Con el compás abierto en $c=20$\,mm y centro en $O_4$ se traza otro arco.
+	\item Los arcos se cortan en $B_1$ (configuración \textbf{abierta}, la del módulo) y en $B_2$ (cruzada).
+	\item Con el transportador se lee $\theta_3\approx21^\circ$ en $A$ y $\theta_4\approx101^\circ$ en $O_4$.
+\end{enumerate}
+\begin{figura}
+	\begin{tikzpicture}[scale=0.225]
+		\draw[malla, step=5] (-10,-22) grid (52,26);
+		\draw[-{Latex[length=2mm]}, gray] (-10,0) -- (53,0) node[right, black]{\small $x$};
+		\draw[-{Latex[length=2mm]}, gray] (0,-22) -- (0,27) node[above, black]{\small $y$};
+		\draw[ColX, thin] (3.145,5.447) ++(12:40) arc[start angle=12, end angle=30, radius=40];
+		\draw[ColX, thin] (3.145,5.447) ++(-45:40) arc[start angle=-45, end angle=-27, radius=40];
+		\draw[ColX, thin] (44.28,0) ++(88:20) arc[start angle=88, end angle=114, radius=20];
+		\draw[ColX, thin] (44.28,0) ++(-128:20) arc[start angle=-128, end angle=-104, radius=20];
+		\draw[ColD, eslabon] (0,0) -- (44.28,0);
+		\draw[ColB, eslabonT] (3.145,5.447) -- (35.555,-17.996);
+		\draw[ColC, eslabonT] (44.28,0) -- (35.555,-17.996);
+		\draw[ColB, eslabon] (3.145,5.447) -- (40.540,19.647);
+		\draw[ColC, eslabon] (44.28,0) -- (40.540,19.647);
+		\draw[ColA, eslabon] (0,0) -- (3.145,5.447);
+		\Fijo{(0,0)} \Fijo{(44.28,0)}
+		\Pin{(3.145,5.447)} \Pin{(40.540,19.647)} \Pin{(35.555,-17.996)}
+		\node[rotate=20.79, font=\scriptsize\bfseries, text=ColB, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt] at (21.2,14.4) {$b=40$\,mm};
+		\node[rotate=-79.22, font=\scriptsize\bfseries, text=ColC, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt] at (45.0,10.4) {$c=20$\,mm};
+		\node[font=\scriptsize\bfseries, text=ColD, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt] at (24,-1.8) {$d=44.28$\,mm};
+		\node[font=\scriptsize\bfseries, text=ColA, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt, anchor=east] at (0.6,4.4) {$a=6.29$\,mm};
+		\node[etq, below left=1pt and 9pt] at (0,0) {$O_2$};
+		\node[etq, below right=1pt and 9pt] at (44.28,0) {$O_4$};
+		\node[etq, above left=1pt] at (3.145,5.447) {$A$};
+		\node[etq, above=2pt] at (40.540,19.647) {$B_1$};
+		\node[etq, below left=1pt] at (35.555,-17.996) {$B_2$};
+		\draw[ColA] (4,0) arc[start angle=0, end angle=60, radius=4] node[pos=0.45, right, font=\scriptsize]{$\theta_2$};
+		\draw[gray, thin] (3.145,5.447) -- ++(10,0);
+		\draw[ColB] (11.145,5.447) arc[start angle=0, end angle=20.79, radius=8] node[pos=0.6, right, font=\scriptsize]{$\theta_3$};
+		\draw[gray, thin] (44.28,0) -- ++(6,0);
+		\draw[ColC] (49.28,0) arc[start angle=0, end angle=100.78, radius=5] node[pos=0.3, right, font=\scriptsize]{$\theta_4$};
+	\end{tikzpicture}
+	\caption{Mecanismo a escala (cuadrícula de 5\,mm). En línea llena la configuración abierta ($B_1$), a trazos la
+		cruzada ($B_2$); en naranja los arcos de compás.}
+\end{figura}
+
+\noindent Ángulos interiores del cuadrilátero $O_2AB_1O_4$:
+\begin{eqbox}
+	\[
+	\hat O_2=\theta_2\qquad \hat A=180^\circ-\theta_2+\theta_3\qquad \hat B=\theta_4-\theta_3=\mu\qquad \hat O_4=180^\circ-\theta_4
+	\]
+\end{eqbox}
+\[\jot=0pt\begin{aligned}[t]
+	\hat O_2&=60^\circ\\
+	\hat A&=180^\circ-60^\circ+20.79^\circ=140.79^\circ\\
+	\hat B&=100.78^\circ-20.79^\circ=79.99^\circ\quad(\text{ángulo de transmisión }\mu)\\
+	\hat O_4&=180^\circ-100.78^\circ=79.22^\circ
+\end{aligned}\]
+Suma: $60^\circ+140.79^\circ+79.99^\circ+79.22^\circ=360^\circ$. Los valores exactos de $\theta_3$ y $\theta_4$ se
+comprueban más abajo con Norton.
+
+\Paso{b) Velocidad del nodo $A$ (manivela, elemento motriz)}
+\begin{eqbox}
+	\[
+	\mathbf V_A=j\,a\,\omega_2\,e^{j\theta_2}\qquad V_A=a\,\omega_2,\quad \mathbf V_A\perp O_2A
+	\]
+\end{eqbox}
+\[
+V_A=6.29(13.195)=82.995\ \text{mm/s},\qquad \mathbf V_A=\Polar{82.995}{150.00}\ \text{mm/s}\quad(\theta_2+90^\circ)
+\]
+
+\Paso{b) y c) Polígono de velocidades (método gráfico)}
+Para $B$: $\mathbf V_B=\mathbf V_A+\mathbf V_{BA}$, con $\mathbf V_{BA}\perp AB$ y $\mathbf V_B\perp O_4B$ (dos módulos
+desconocidos). Escala: 1 cuadro $=5$\,mm en el mecanismo y $=20$\,mm/s en las velocidades.
+\begin{enumerate}[label=\arabic*)]
+	\item $\mathbf V_A$ en $A$, perpendicular a $O_2A$: $82.995/20=4.15$ cuadros.
+	\item En $B$ (polo $o$) se copia $oa=\mathbf V_A$.
+	\item Por $a$ se traza la perpendicular a $AB$ (dirección de $\mathbf V_{BA}$).
+	\item Por $o$ se traza la perpendicular a $O_4B$ (dirección de $\mathbf V_B$). Se cortan en $b$.
+	\item Se mide $ob=2.66$ cuadros $\Rightarrow V_B\approx53.3$\,mm/s y $ab=2.75$ cuadros $\Rightarrow V_{BA}\approx55.0$\,mm/s.
+	\item $\omega_3=V_{BA}/b\approx55.0/40=1.38$\,rad/s, \textbf{horario}; $\omega_4=V_B/c\approx53.3/20=2.66$\,rad/s,
+	\textbf{antihorario} (sentidos según hacia dónde empujan $ab$ y $ob$).
+	\item $M$ está a la mitad del radio del balancín: $V_M=V_B/2\approx26.6$\,mm/s, paralela a $\mathbf V_B$.
+\end{enumerate}
+\begin{figura}
+	\begin{tikzpicture}[scale=0.19]
+		\draw[malla, step=5] (-20,-6) grid (50,36);
+		\draw[gray, thin, dash pattern=on 3pt off 1.5pt] (21.151,33.761) -- (28.961,13.193);
+		\draw[gray, thin, dash pattern=on 3pt off 1.5pt] (44.469,20.395) -- (22.859,16.281);
+		\draw[ColD, eslabon] (0,0) -- (44.28,0);
+		\draw[ColC, eslabon] (44.28,0) -- (40.540,19.647);
+		\draw[ColB, eslabon] (3.145,5.447) -- (40.540,19.647);
+		\draw[ColA, eslabon] (0,0) -- (3.145,5.447);
+		\Fijo{(0,0)} \Fijo{(44.28,0)}
+		\Pin{(3.145,5.447)} \Pin{(40.540,19.647)}
+		\draw[vec, ColA] (3.145,5.447) -- (-14.824,15.821);
+		\draw[vec, ColA, line width=0.9pt] (40.540,19.647) -- (22.571,30.021);
+		\draw[vec, ColB, line width=1.1pt] (22.571,30.021) -- (27.456,17.156);
+		\draw[vec, ColC, line width=1.1pt] (40.540,19.647) -- (27.456,17.156);
+		\draw[gray, thin, dash pattern=on 1pt off 1.5pt] (44.28,0) -- (27.456,17.156);
+		\draw[vec, ColX, line width=1.1pt] (42.410,9.824) -- (35.868,8.579);
+		\fill (22.571,30.021) circle (1.3pt); \fill (27.456,17.156) circle (1.3pt);
+		\node[etq, text=ColA, fill=white, inner sep=1pt] at (-10.5,18.6) {$\mathbf V_A$};
+		\node[etq, above left=1pt] at (22.571,30.021) {$a$};
+		\node[etq, below left=1pt] at (27.456,17.156) {$b$};
+		\node[etq, text=ColB, fill=white, inner sep=1pt] at (21.0,23.0) {$\mathbf V_{BA}$};
+		\node[etq, text=ColC, fill=white, inner sep=1pt] at (34.5,21.8) {$\mathbf V_B$};
+		\node[etq, text=ColX, fill=white, inner sep=1pt] at (36.0,5.8) {$\mathbf V_M$};
+		\node[etq, font=\scriptsize] at (43.0,22.0) {$o\equiv B$};
+		\node[etq] at (-1.6,-2.4) {$O_2$}; \node[etq, right=2pt] at (3.145,5.447) {$A$};
+		\node[etq] at (46.3,-2.4) {$O_4$};
+		\node[anchor=north west, font=\scriptsize, fill=white, inner sep=2pt] at (-19.6,35.6) {1 cuadro $=5$\,mm;\quad velocidades: 1 cuadro $=20$\,mm/s};
+	\end{tikzpicture}
+	\caption{Polígono de velocidades sobre el mecanismo: $\mathbf V_A$ en $A$ (rojo); en $B$, polo $o$: $oa=\mathbf V_A$,
+		$ab=\mathbf V_{BA}$ (verde) y $ob=\mathbf V_B$ (violeta); en gris, las perpendiculares a $AB$ y a $O_4B$.
+		$\mathbf V_M$ (naranja) por semejanza con $O_4b$.}
+\end{figura}
+
+\Paso{e) Comprobación con los centros instantáneos}
+Número de centros y lista por pares (se tacha cada uno al ubicarlo):
+\[
+C=\frac{n(n-1)}{2}=\frac{4(3)}{2}=6
+\]
+\begin{figura}
+	\begin{tikzpicture}[scale=1]
+		\coordinate (n1) at (0,1.3); \coordinate (n2) at (1.3,0); \coordinate (n3) at (0,-1.3); \coordinate (n4) at (-1.3,0);
+		\draw[gray] (0,0) circle (1.3);
+		\draw[thick] (n1) -- (n2) -- (n3) -- (n4) -- (n1);
+		\draw[ColX, thick, dashed] (n1) -- (n3); \draw[ColX, thick, dashed] (n2) -- (n4);
+		\foreach \n/\p in {1/n1,2/n2,3/n3,4/n4}{\node[circle, draw, fill=white, inner sep=1.5pt, minimum size=16pt, font=\small\bfseries] at (\p) {\n};}
+		\begin{scope}[xshift=3.2cm, yshift=0.9cm, every node/.style={font=\small, anchor=west}]
+			\foreach \t/\x/\y in {1{,}2/0/0, 1{,}3/0/-0.6, 1{,}4/0/-1.2, 2{,}3/1.2/0, 2{,}4/1.2/-0.6, 3{,}4/2.4/0}{
+				\node (t) at (\x,\y) {$\t$};
+				\draw[ColA, thick] (t.west) -- (t.east);}
+			\node at (0,-1.9) {\scriptsize primarios: $I_{12},I_{23},I_{34},I_{14}$;\ Kennedy: $I_{13},I_{24}$};
+		\end{scope}
+	\end{tikzpicture}
+	\caption{Diagrama lineal: cada recta es un centro hallado. En negro los cuatro pasadores; a trazos los dos que da
+		Kennedy. En la lista se tacha cada par al ubicarlo.}
+\end{figura}
+Primarios: $I_{12}=O_2$, $I_{23}=A$, $I_{34}=B$, $I_{14}=O_4$. Por Kennedy:
+\[
+I_{13}=\overline{I_{12}I_{23}}\cap\overline{I_{14}I_{34}}=\overline{O_2A}\cap\overline{O_4B}=(33.300;\ 57.677)\ \text{mm}
+\]
+\[
+I_{24}=\overline{I_{12}I_{14}}\cap\overline{I_{23}I_{34}}=\overline{O_2O_4}\cap\overline{AB}=(-11.200;\ 0)\ \text{mm}
+\]
+\begin{eqbox}
+	\[
+	\frac{\omega_4}{\omega_2}=\frac{\overline{I_{24}I_{12}}}{\overline{I_{24}I_{14}}}\qquad\qquad
+	\omega_3=\frac{V_A}{\overline{I_{13}A}}=\frac{V_B}{\overline{I_{13}B}}
+	\]
+\end{eqbox}
+\[
+\frac{\omega_4}{\omega_2}=\frac{11.200}{11.200+44.28}=\frac{11.200}{55.480}=0.2019
+\quad\Rightarrow\quad \omega_4=0.2019(13.195)=2.664\ \text{rad/s}
+\]
+$I_{24}$ cae \textbf{fuera} del segmento $O_2O_4$: el balancín gira en el \textbf{mismo sentido} que la manivela
+(antihorario).
+\[
+\omega_3=\frac{82.995}{60.310}=1.376\ \text{rad/s (horario)},\qquad
+V_B=\omega_3\,\overline{I_{13}B}=1.376(38.713)=53.27\ \text{mm/s}
+\]
+\begin{figura}
+	\begin{tikzpicture}[scale=0.13]
+		\draw[malla, step=5] (-15,-8) grid (50,60);
+		\draw[constr] (-14,0) -- (49,0);
+		\draw[constr] (-11.200,0) -- (40.540,19.647);
+		\draw[constr] (0,0) -- (33.300,57.677);
+		\draw[constr] (44.28,0) -- (33.300,57.677);
+		\draw[ColD, eslabon] (0,0) -- (44.28,0);
+		\draw[ColC, eslabon] (44.28,0) -- (40.540,19.647);
+		\draw[ColB, eslabon] (3.145,5.447) -- (40.540,19.647);
+		\draw[ColA, eslabon] (0,0) -- (3.145,5.447);
+		\Fijo{(0,0)} \Fijo{(44.28,0)}
+		\Pin{(3.145,5.447)} \Pin{(40.540,19.647)}
+		\fill[ColX] (-11.200,0) circle (8pt); \fill[ColX] (33.300,57.677) circle (8pt);
+		\node[etq, above=4pt] at (-11.200,0) {$I_{24}$};
+		\node[etq, above=4pt] at (33.300,57.677) {$I_{13}$};
+		\draw[cota] (-11.200,-5) -- (0,-5) node[midway, below, font=\scriptsize]{$11.20$};
+		\node[etq] at (2.5,-2.8) {$I_{12}$};
+		\node[etq] at (47.4,-2.8) {$I_{14}$};
+		\node[etq, left=2pt] at (3.145,5.447) {$I_{23}$};
+		\node[etq, right=3pt] at (40.540,19.647) {$I_{34}$};
+	\end{tikzpicture}
+	\caption{Centros instantáneos (cuadrícula de 5\,mm): $I_{13}$ en el cruce de $O_2A$ y $O_4B$ prolongadas;
+		$I_{24}$ en el cruce de $O_2O_4$ y $AB$ prolongadas.}
+\end{figura}
+
+\Paso{Comprobación analítica de la posición (Norton)}
+\begin{eqbox}
+	\[
+	\theta_4=2\arctg\left(\frac{-B\pm\sqrt{B^2-4AC}}{2A}\right)\qquad
+	\theta_3=2\arctg\left(\frac{-E\pm\sqrt{E^2-4DF}}{2D}\right)
+	\]
+\end{eqbox}
+\[\begin{aligned}[t]
+	K_1&=\frac{d}{a}=7.0397 & K_2&=\frac{d}{c}=2.2140 & K_4&=\frac{d}{b}=1.1070\\
+	K_3&=\frac{a^2-b^2+c^2+d^2}{2ac}=3.1808 & K_5&=\frac{c^2-d^2-a^2-b^2}{2ab}=-6.3599
+\end{aligned}\]
+\[\jot=0pt\begin{aligned}[t]
+	A&=\cos\theta_2-K_1-K_2\cos\theta_2+K_3=\cos60^\circ-7.0397-2.2140\cos60^\circ+3.1808=-4.4660\\
+	B&=-2\sin\theta_2=-2\sin60^\circ=-1.7321\\
+	C&=K_1-(K_2+1)\cos\theta_2+K_3=7.0397-(2.2140+1)\cos60^\circ+3.1808=8.6135\\
+	D&=\cos\theta_2-K_1+K_4\cos\theta_2+K_5=\cos60^\circ-7.0397+1.1070\cos60^\circ+(-6.3599)=-12.3461\\
+	E&=-2\sin\theta_2=-1.7321\\
+	F&=K_1+(K_4-1)\cos\theta_2+K_5=7.0397+(1.1070-1)\cos60^\circ+(-6.3599)=0.7334
+\end{aligned}\]
+\[
+B^2-4AC=(-1.7321)^2-4(-4.4660)(8.6135)=156.871\qquad E^2-4DF=(-1.7321)^2-4(-12.3461)(0.7334)=39.218
+\]
+\[\begin{aligned}[t]
+	\theta_{4,1}&=2\arctg\left(\frac{1.7321-12.5248}{-8.9319}\right)=100.78^\circ &
+	\theta_{3,1}&=2\arctg\left(\frac{1.7321-6.2624}{-24.6922}\right)=20.79^\circ &&\text{(abierta, $-$)}\\
+	\theta_{4,2}&=-115.87^\circ & \theta_{3,2}&=-35.88^\circ &&\text{(cruzada, $+$)}
+\end{aligned}\]
+Comprobación: $A=(3.145;\ 5.447)$, $B=(d+c\cos\theta_4;\ c\sin\theta_4)=(40.540;\ 19.647)$ y
+$\overline{AB}=\sqrt{37.395^2+14.200^2}=40.00=b$. Coincide con el dibujo ($21^\circ$ y $101^\circ$).
+
+\Paso{Comprobación analítica de las velocidades (Norton)}
+\begin{eqbox}
+	\[
+	\omega_3=\frac{a\,\omega_2}{b}\,\frac{\sin(\theta_4-\theta_2)}{\sin(\theta_3-\theta_4)}
+	\qquad
+	\omega_4=\frac{a\,\omega_2}{c}\,\frac{\sin(\theta_2-\theta_3)}{\sin(\theta_4-\theta_3)}
+	\]
+\end{eqbox}
+\[\begin{aligned}[t]
+	\omega_3&=\frac{6.29(13.195)}{40}\,\frac{\sin(100.78^\circ-60^\circ)}{\sin(20.79^\circ-100.78^\circ)}
+	=2.0749\,\frac{\sin40.78^\circ}{\sin(-79.99^\circ)}=-1.376\ \text{rad/s}\ \text{(horario)}\\
+	\omega_4&=\frac{6.29(13.195)}{20}\,\frac{\sin(60^\circ-20.79^\circ)}{\sin(100.78^\circ-20.79^\circ)}
+	=4.1498\,\frac{\sin39.21^\circ}{\sin79.99^\circ}=2.664\ \text{rad/s}\ \text{(antihorario)}
+\end{aligned}\]
+\begin{eqbox}
+	\[
+	\mathbf V_A=a\omega_2(-\sin\theta_2+j\cos\theta_2)\qquad
+	\mathbf V_{BA}=b\omega_3(-\sin\theta_3+j\cos\theta_3)\qquad
+	\mathbf V_B=c\omega_4(-\sin\theta_4+j\cos\theta_4)
+	\]
+\end{eqbox}
+\[\jot=0pt\begin{aligned}[t]
+	\mathbf V_A&=6.29(13.195)\bigl(-\sin60^\circ+j\cos60^\circ\bigr)=-71.875+j\,41.497=\Polar{82.995}{150.00}\ \text{mm/s}\\
+	\mathbf V_{BA}&=40(-1.3761)\bigl(-\sin20.79^\circ+j\cos20.79^\circ\bigr)=19.541-j\,51.460=\Polar{55.046}{-69.21}\ \text{mm/s}\\
+	\mathbf V_B&=20(2.6637)\bigl(-\sin100.78^\circ+j\cos100.78^\circ\bigr)=-52.334-j\,9.963=\Polar{53.274}{-169.22}\ \text{mm/s}
+\end{aligned}\]
+\noindent Comprobación:
+\[
+\mathbf V_A+\mathbf V_{BA}=(-71.875+j\,41.497)+(19.541-j\,51.460)=-52.334-j\,9.963=\mathbf V_B
+\]
+
+\Paso{d) Velocidad del punto medio del balancín}
+El punto medio $M$ está a $c/2=10$\,mm de $O_4$ y gira con el balancín:
+\[\jot=0pt\begin{aligned}[t]
+	\mathbf V_{M}&=\overline{O_4M}\,\omega_4\bigl(-\sin\theta_4+j\cos\theta_4\bigr)=10(2.6637)\bigl(-\sin100.78^\circ+j\cos100.78^\circ\bigr)\\
+	&=-26.167-j\,4.982=\Polar{26.637}{-169.22}\ \text{mm/s}
+\end{aligned}\]
+\noindent Tiene la dirección de $\mathbf V_B$ y la mitad de su módulo, como en el polígono.
+
+\Paso{Comparación de los tres métodos}
+\begin{Centro}
+	\begin{tabular}{lcccc}
+		\toprule
+		\textbf{Método} & $\omega_3$ (rad/s) & $\omega_4$ (rad/s) & $V_B$ (mm/s) & $V_M$ (mm/s)\\
+		\midrule
+		Gráfico (polígono) & $1.38$ horario & $2.66$ antihorario & $53.3$ & $26.6$\\
+		Centros instantáneos & $1.376$ horario & $2.664$ antihorario & $53.27$ & $26.64$\\
+		Analítico (Norton) & $-1.376$ & $2.664$ & $53.274$ & $26.637$\\
+		\bottomrule
+	\end{tabular}
+\end{Centro}
+En la configuración cruzada (otra raíz, no se usa en el módulo) resultaría $\omega_3=-0.152$ y $\omega_4=-4.192$\,rad/s.
+
+\begin{respuesta}
+	\begin{tabular}{@{}ll@{}}
+		a) Posición e interiores: & $\theta_3=20.79^\circ$, $\theta_4=100.78^\circ$\\
+		& $\hat O_2=60^\circ,\ \hat A=140.79^\circ,\ \hat B=79.99^\circ,\ \hat O_4=79.22^\circ$\\
+		b) Velocidades en los nodos: & $\mathbf V_A=\Polar{82.995}{150.00}$ mm/s\\
+		& $\mathbf V_B=\Polar{53.274}{-169.22}$ mm/s\\
+		c) Velocidades angulares: & $\omega_3=-1.376$ rad/s (horario)\\
+		& $\omega_4=2.664$ rad/s (antihorario)\\
+		d) Punto medio del balancín: & $\mathbf V_M=\Polar{26.637}{-169.22}$ mm/s\\
+		e) Centros instantáneos: & $I_{24}=(-11.200;\ 0)$ mm\\
+		& $I_{13}=(33.300;\ 57.677)$ mm\\
+		& $\omega_4=0.2019\,\omega_2=2.664$ rad/s\\
+		& $\omega_3=V_A/\overline{I_{13}A}=1.376$ rad/s
+	\end{tabular}
+\end{respuesta}
+\end{Pregunta}
+
+\end{document}
