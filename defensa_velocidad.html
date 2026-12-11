@@ -245,6 +245,30 @@ table.tb.xl td{text-align:center}
 /* fórmulas más grandes en las diapositivas */
 .slide m{font-size:1.2em}
 .eq{font-size:32px}
+/* celular vertical: fórmulas grandes y notas compactas */
+body.stk #notes{padding:10px 12px 90px}
+body.stk #notes h4{font-size:12px;letter-spacing:.04em;text-transform:none;color:#c9a45c;margin-bottom:6px}
+body.stk #notes p,body.stk #notes li{font-size:14px;line-height:1.4;margin-bottom:6px}
+body.stk #notes .bd{font-size:15px;padding:8px 10px}
+body.stk #notes .bd::before,body.stk #notes .q::before{font-size:10px}
+#notes .fx{background:#fbfaf6;color:#1d2433;border-radius:10px;padding:10px;margin:4px 0 10px;display:flex;flex-direction:column;gap:8px;font-size:20px;line-height:1.45}
+#notes .fx>*{max-width:100%;overflow-x:auto;margin:0!important}
+#notes .fx [style*="font-size"]{font-size:20px!important}
+#notes .fx .eq{display:block;font-size:22px!important;padding:6px 10px}
+#notes .fx m{color:#1d2433;white-space:normal;font-size:1.12em}
+#notes .fx b{color:#14213d}
+#notes .fx p,#notes .fx li,#notes .fx span,#notes .fx td,#notes .fx th{font-size:inherit}
+#notes .fx [data-s]{opacity:1!important;transform:none!important}
+#notes .fx .hoja{padding:8px 10px}
+#notes .fx .stp{font-size:19px;margin:4px 0}
+#notes .fx table.tb{font-size:16px!important}
+#notes .fx table.tb td,#notes .fx table.tb th{font-size:16px;padding:4px 6px}
+#notes .fx .pz{grid-template-columns:1fr;gap:8px}
+#notes details.mas{margin-top:8px;border-top:1px solid #27365e;padding-top:6px}
+#notes details.mas summary{font-size:14px;color:#8fd3ff;cursor:pointer;padding:6px 0}
+#notes .fx *{white-space:normal!important}
+#notes .fx th m,#notes .fx th{color:#fff}
+#notes .fx table.tb{display:block;overflow-x:auto;font-size:15px!important}
 </style>
 </head>
 <body>
@@ -1222,10 +1246,16 @@ function fit(){const on=PRAC&&notes.style.display!=='none';const stk=on&&innerHe
  const nw=on?Math.round(Math.min(430,innerWidth*0.36)):0;const W=innerWidth-nw;const s=Math.min(W/1600,innerHeight/900);stage.style.left=(W/2)+'px';stage.style.top=(innerHeight/2)+'px';stage.style.transform=`translate(-50%,-50%) scale(${s})`;
  if(on)Object.assign(notes.style,{top:'0',left:'auto',right:'0',bottom:'0',width:nw+'px'});
  Object.assign(navEl.style,{right:(on?nw+14:14)+'px',top:'12px',bottom:'auto'})}
-addEventListener('resize',()=>{fit();redraw()});fit();
+addEventListener('resize',()=>{fit();redraw();if(typeof showNotes==='function')showNotes()});fit();
 const maxStep=s=>{let m=+(s.dataset.steps||0);s.querySelectorAll('[data-s]').forEach(e=>m=Math.max(m,+e.dataset.s));return m};
 function redraw(){const s=slides[cur];s.querySelectorAll('canvas[data-fig]').forEach(cv=>{const f=figs[cv.dataset.fig];if(f&&!f.anim){const c=prep(cv);if(c)try{f.draw(c,step)}catch(e){console.error(cv.dataset.fig,e)}}})}
+const FXSEL='.eq,.eqs,.res,.ok,.info,.hoja,.stp,table.tb,.pz,.vt,.warn';
+function fxPanel(s){const els=[...s.querySelectorAll('.body *')].filter(e=>e.matches(FXSEL)&&!e.parentElement.closest(FXSEL)&&!e.closest('.nota,details,.fig'));
+ let h='';els.forEach(e=>{if(e.matches('[data-s]:not(.vis)'))return;const c=e.cloneNode(true);c.querySelectorAll('[data-s]:not(.vis),canvas,button,input').forEach(x=>x.remove());c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));if(c.textContent.trim())h+=c.outerHTML});
+ return h?'<div class="fx">'+h+'</div>':''}
 function showNotes(){if(!PRAC)return;const s=slides[cur],n=s.querySelector('.nota'),ms=maxStep(s);
+ if(document.body.classList.contains('stk')){const c=n?n.cloneNode(true):document.createElement('div');const keep=[...c.querySelectorAll('.say,.bd')].map(e=>{e.remove();return e.outerHTML}).join('');const rest=c.innerHTML.trim();
+  notes.innerHTML=`<h4>${cur+1} / ${N} · ${s.dataset.title}${ms?` · paso ${step}/${ms}`:''}</h4>${fxPanel(s)}${keep}${rest?`<details class="mas"><summary>Más notas</summary>${rest}</details>`:''}`;return}
  notes.innerHTML=`<h4>Diapositiva ${cur+1} / ${N}</h4><div class="t">${s.dataset.title}</div>${ms?`<div class="stpn">Paso ${step} de ${ms} · → para revelar</div>`:''}${n?n.innerHTML:'<p>Sin notas.</p>'}`}
 function applyStep(){slides[cur].querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('vis',+e.dataset.s<=step));redraw();showNotes()}
 function go(i,st=0){i=Math.max(0,Math.min(N-1,i));slides[cur].classList.remove('on');cur=i;step=st;slides[cur].classList.add('on');applyStep();
@@ -1255,7 +1285,7 @@ document.getElementById('nvP').onclick=prev;document.getElementById('nvN').oncli
 /* deslizar para avanzar (celular / tableta) */
 let tS=null;
 addEventListener('touchstart',e=>{if(e.touches.length!==1){tS=null;return}const t=e.touches[0],el=e.target;
- if(el.closest&&el.closest('#msVP,#msTL,input,select,textarea,#ans,#ov,button'))tS=null;else tS={x:t.clientX,y:t.clientY,t:performance.now()}},{passive:true});
+ if(el.closest&&el.closest('#msVP,#msTL,input,select,textarea,#ans,#ov,button,.fx,details'))tS=null;else tS={x:t.clientX,y:t.clientY,t:performance.now()}},{passive:true});
 addEventListener('touchend',e=>{if(!tS)return;const t=e.changedTouches[0],dx=t.clientX-tS.x,dy=t.clientY-tS.y,dt=performance.now()-tS.t;tS=null;
  if(dt<900&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){if(blank.classList.contains('on')){blank.classList.remove('on');return}dx<0?next():prev()}},{passive:true});
 if(matchMedia('(hover: none)').matches)document.getElementById('help').textContent='Desliza ← para avanzar · → para volver';
