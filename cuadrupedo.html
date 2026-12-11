@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuadrúpedo · respuestas de velocidad · MEC-235</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f1a33;color:#e8edf6;font-family:"Segoe UI",system-ui,sans-serif;padding-bottom:40px}
+header{position:sticky;top:0;z-index:5;background:#0f1a33;padding:12px 14px 8px;border-bottom:1px solid #27365e}
+h1{font-size:18px;color:#ffd98a}
+.sub{font-size:12px;color:#9fb0cf;margin-top:2px}
+.chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chs button{background:#1d2a4d;color:#cfd8ea;border:1px solid #33467a;border-radius:16px;padding:6px 11px;font:600 13px "Segoe UI",sans-serif}
+.chs button.on{background:#c9a45c;color:#14213d;border-color:#c9a45c}
+main{max-width:760px;margin:0 auto;padding:0 14px}
+canvas{width:100%;height:auto;display:block;background:#fff;border-radius:10px;margin-top:12px}
+.leg{font-size:12px;color:#9fb0cf;margin-top:4px}
+h5{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:#8fd3ff;margin:18px 0 6px}
+.r{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #1f2c52;font-size:15px}
+.r span{color:#9fb0cf;flex:0 1 auto}
+.r b{color:#fff;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.nt{font-size:13px;color:#cfd8ea;background:#1a2747;border-left:3px solid #c9a45c;padding:8px 10px;border-radius:6px;margin:8px 0;line-height:1.45}
+.key{color:#ffd98a}
+</style>
+</head>
+<body>
+<header>
+ <h1>Cuadrúpedo · pata de seis barras</h1>
+ <div class="sub">Watt II · a = D = 10 mm · 60 rpm ↺ · 1 cuadro = 20 mm/s</div>
+ <div class="chs" id="chs"></div>
+</header>
+<main>
+ <canvas id="cv" width="760" height="760"></canvas>
+ <div class="leg">Rojo V<sub>A</sub> · violeta V<sub>B</sub> · naranja V<sub>C</sub> · azul V<sub>L</sub> · verde V<sub>N</sub> · negro V<sub>M</sub> (pie). Flechas a 0.25 mm por mm/s.</div>
+ <div id="out"></div>
+</main>
+<script>
+const D=Math.PI/180;
+const P={a:10,d:20,AB:18,BC:28,AC:43,c:17,O4L:48,BL:64,CN:54,LN:24,LM:59,NM:68,rpm:60};
+const w2=2*Math.PI*P.rpm/60;
+const sub=(p,q)=>[p[0]-q[0],p[1]-q[1]],add=(p,q)=>[p[0]+q[0],p[1]+q[1]],mul=(p,s)=>[p[0]*s,p[1]*s],len=p=>Math.hypot(p[0],p[1]),ang=p=>Math.atan2(p[1],p[0])/D,dot=(u,v)=>u[0]*v[0]+u[1]*v[1];
+function cc(Pp,r1,Q,r2,near){const d=len(sub(Q,Pp));const a=(r1*r1-r2*r2+d*d)/(2*d);const h2=r1*r1-a*a;if(h2<0)return null;const h=Math.sqrt(h2);const u=mul(sub(Q,Pp),1/d);const m=add(Pp,mul(u,a));
+ const s1=[m[0]-u[1]*h,m[1]+u[0]*h],s2=[m[0]+u[1]*h,m[1]-u[0]*h];return len(sub(s1,near))<len(sub(s2,near))?s1:s2}
+const cr=(w,r)=>[-w*r[1],w*r[0]];
+const s2=(a11,a12,a21,a22,b1,b2)=>{const det=a11*a22-a12*a21;return[(b1*a22-a12*b2)/det,(a11*b2-b1*a21)/det]};
+function solveAt(T){let st={B:[19.3,16.7],C:[46.5,9.4],L:[37.8,-44.2],N:[54.5,-43.5],M:[13.7,-98.5]},r;const O4=[P.d,0];
+ const n=((T-60)%360+360)%360;
+ for(let i=0;i<=n;i++){const t=(60+i)%360;const A=[P.a*Math.cos(t*D),P.a*Math.sin(t*D)];const B=cc(A,P.AB,O4,P.c,st.B),C=cc(A,P.AC,B,P.BC,st.C),L=cc(O4,P.O4L,B,P.BL,st.L),N=cc(C,P.CN,L,P.LN,st.N),M=cc(L,P.LM,N,P.NM,st.M);st={B,C,L,N,M};r={t,A,B,C,L,N,M,O4}}
+ const {A,B,C,L,N,M}=r;const VA=cr(w2,A),rBA=sub(B,A),rBO=sub(B,O4);const [w3,w4]=s2(-rBA[1],rBO[1],rBA[0],-rBO[0],-VA[0],-VA[1]);
+ const VB=cr(w4,rBO),VC=add(VA,cr(w3,sub(C,A))),VL=cr(w4,sub(L,O4)),rNC=sub(N,C),rNL=sub(N,L),dv=sub(VL,VC);const [w5,w6]=s2(-rNC[1],rNL[1],rNC[0],-rNL[0],dv[0],dv[1]);
+ const VN=add(VC,cr(w5,rNC)),VM=add(VL,cr(w6,sub(M,L)));
+ return Object.assign(r,{VA,VB,VC,VL,VN,VM,VBA:sub(VB,VA),VNC:sub(VN,VC),VNL:sub(VN,VL),w3,w4,w5,w6})}
+const f=(x,n=3)=>(Math.abs(x)<5e-4&&n>=3?0:x).toFixed(n),sen=x=>x>=0?'↺ antihorario':'↻ horario',nd=x=>((x%360)+540)%360-180;
+const pol=v=>`${f(len(v))}∠${f(ang(v),2)}°`,cx=v=>`${f(v[0])} ${v[1]<0?'−':'+'} j${f(Math.abs(v[1]))}`,q=v=>f(len(v)/20,2);
+const row=(k,v)=>`<div class="r"><span>${k}</span><b>${v}</b></div>`,sec=(t,h)=>`<h5>${t}</h5>${h}`;
+function draw(r){const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+ const x0=-35,x1=130,y0=-115,y1=50,k=Math.min(W/(x1-x0),H/(y1-y0));const X=p=>[(p[0]-x0)*k,(y1-p[1])*k];
+ ctx.strokeStyle='#e6ebf3';ctx.lineWidth=1;for(let x=-35;x<=130;x+=5){const a=X([x,y0]),b=X([x,y1]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}for(let y=-115;y<=50;y+=5){const a=X([x0,y]),b=X([x1,y]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+ // trayectoria del pie
+ ctx.strokeStyle='#9aa6b8';ctx.setLineDash([5,4]);ctx.beginPath();for(let t=0;t<=360;t+=4){const s=solveAt((r.t+t)%360);const p=X(s.M);t?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.closePath();ctx.stroke();ctx.setLineDash([]);
+ const ln=(p,qq,c,w=5)=>{const a=X(p),b=X(qq);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
+ const tri=(ps,c)=>{ctx.fillStyle=c;ctx.beginPath();ps.forEach((p,i)=>{const a=X(p);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.closePath();ctx.fill()};
+ const O2=[0,0],O4=r.O4;tri([r.A,r.B,r.C],'rgba(30,132,73,.15)');tri([O4,r.B,r.L],'rgba(142,68,173,.12)');tri([r.L,r.N,r.M],'rgba(41,128,185,.13)');
+ ln(O2,O4,'#2c3e50',3);ln(O2,r.A,'#c0392b');ln(r.A,r.B,'#1e8449');ln(r.B,r.C,'#1e8449');ln(r.A,r.C,'#1e8449',3);ln(O4,r.B,'#8e44ad');ln(O4,r.L,'#8e44ad');ln(r.B,r.L,'#8e44ad',3);ln(r.C,r.N,'#d35400');ln(r.L,r.N,'#2980b9');ln(r.L,r.M,'#2980b9');ln(r.N,r.M,'#2980b9',3);
+ const arw=(p,v,c)=>{const a=X(p),b=X(add(p,mul(v,.25)));ctx.strokeStyle=ctx.fillStyle=c;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();const t=Math.atan2(b[1]-a[1],b[0]-a[0]);ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(b[0]-12*Math.cos(t-.4),b[1]-12*Math.sin(t-.4));ctx.lineTo(b[0]-12*Math.cos(t+.4),b[1]-12*Math.sin(t+.4));ctx.fill()};
+ arw(r.A,r.VA,'#c0392b');arw(r.B,r.VB,'#8e44ad');arw(r.C,r.VC,'#d35400');arw(r.L,r.VL,'#2980b9');arw(r.N,r.VN,'#1e8449');arw(r.M,r.VM,'#111');
+ ctx.font='600 17px Segoe UI,sans-serif';ctx.fillStyle='#14213d';const lb=(t,p,dx,dy)=>{const a=X(p);ctx.fillText(t,a[0]+dx,a[1]+dy)};
+ [[O2,'O₂',-28,22],[O4,'O₄',8,22],[r.A,'A',-20,-8],[r.B,'B',6,-10],[r.C,'C',8,-8],[r.L,'L',-22,4],[r.N,'N',8,4],[r.M,'M',8,14]].forEach(([p,t,dx,dy])=>{const a=X(p);ctx.fillStyle='#fff';ctx.strokeStyle='#14213d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(a[0],a[1],5,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#14213d';lb(t,p,dx,dy)});
+ ctx.fillStyle='#14213d';ctx.font='600 15px Segoe UI,sans-serif';ctx.fillText(`θ₂ = ${r.t}°   (cuadrícula 5 mm)`,12,24)}
+function show(T){document.querySelectorAll('#chs button').forEach(b=>b.classList.toggle('on',+b.dataset.t===T));const r=solveAt(T);draw(r);
+ const t2=T*D,a=P.a,b=P.AB,c=P.c,d=P.d,K1=d/a,K2=d/c,K3=(a*a-b*b+c*c+d*d)/(2*a*c),K4=d/b,K5=(c*c-d*d-a*a-b*b)/(2*a*b),ct=Math.cos(t2),st=Math.sin(t2),
+  A=ct-K1-K2*ct+K3,B=-2*st,C=K1-(K2+1)*ct+K3,Dd=ct-K1+K4*ct+K5,E=-2*st,F=K1+(K4-1)*ct+K5,q4=Math.sqrt(Math.max(0,B*B-4*A*C)),q3=Math.sqrt(Math.max(0,E*E-4*Dd*F));
+ const th4=ang(sub(r.B,r.O4)),th3=ang(sub(r.B,r.A)),cand=[-1,1].map(s=>nd(2*Math.atan((-B+s*q4)/(2*A))/D)),sg=Math.abs(nd(cand[0]-th4))<Math.abs(nd(cand[1]-th4))?-1:1,sgs=sg<0?'−':'+';
+ const th5=ang(sub(r.N,r.C)),th6=ang(sub(r.N,r.L)),dv=sub(r.VL,r.VC),e5=[Math.cos(th5*D),Math.sin(th5*D)],e6=[Math.cos(th6*D),Math.sin(th6*D)],s65=Math.sin((th6-th5)*D);
+ const i24=r.A[0]-r.A[1]*(r.B[0]-r.A[0])/(r.B[1]-r.A[1]),den=ct*Math.sin(th4*D)-st*Math.cos(th4*D),rr=d*Math.sin(th4*D)/den,I13=[rr*ct,rr*st],i13A=Math.abs(rr-a);
+ document.getElementById('out').innerHTML=
+ sec('Datos',row('Manivela a = O₂A (eslabón D)','10 mm')+row('Bancada d = O₂O₄','20 mm (sobre el eje x)')+row('Acoplador ternario ABC','AB 18 · BC 28 · AC 43')+row('Balancín ternario O₄BL','O₄B 17 · O₄L 48 · BL 64')+row('Biela CN','54 mm')+row('Pie ternario LNM','LN 24 · LM 59 · NM 68')+row('ω₂ = 2π(60)/60',f(w2)+' rad/s ↺')+
+  row('Grübler','3(6−1) − 2(7) = 1 GDL')+row('Grashof lazo 1','s+l = 10+20 = 30 < p+q = 18+17 = 35 ✓'))+
+ sec('Posición · lazo 1 (Norton)',row('K₁ · K₂ · K₃',`${f(K1,4)} · ${f(K2,4)} · ${f(K3,4)}`)+row('K₄ · K₅',`${f(K4,4)} · ${f(K5,4)}`)+row('A · B · C',`${f(A,4)} · ${f(B,4)} · ${f(C,4)}`)+row('D · E · F',`${f(Dd,4)} · ${f(E,4)} · ${f(F,4)}`)+
+  row('√(B²−4AC) · √(E²−4DF)',`${f(q4,4)} · ${f(q3,4)}`)+row('Signo que corresponde',sgs)+row('θ₄ = 2 arctg',`(${f(-B,4)} ${sgs} ${f(q4,4)}) / ${f(2*A,4)}`)+row('θ₃ = 2 arctg',`(${f(-E,4)} ${sgs} ${f(q3,4)}) / ${f(2*Dd,4)}`)+
+  row('θ₃ (AB) · θ₄ (O₄B)',`${f(th3,2)}° · ${f(nd(th4),2)}°`))+
+ sec('Coordenadas (mm)',['A','B','C','L','N','M'].map(k=>row(k,`(${f(r[k][0])}; ${f(r[k][1])})`)).join('')+row('θ₅ (CN) · θ₆ (LN)',`${f(th5,2)}° · ${f(th6,2)}°`))+
+ sec('Lazo 1 · polígono (1 cuadro = 20 mm/s)',row('V_A = aω₂ ⊥ O₂A',`${f(len(r.VA))} mm/s → ${q(r.VA)} cuadros`)+row('V_BA (ab) ⊥ AB',`${f(len(r.VBA))} → ${q(r.VBA)} cuadros`)+row('V_B (ob) ⊥ O₄B',`${f(len(r.VB))} → ${q(r.VB)} cuadros`)+
+  row('ω₃ = V_BA / AB',`${f(len(r.VBA))}/18 = ${f(Math.abs(r.w3))} rad/s ${sen(r.w3)}`)+row('ω₄ = V_B / O₄B',`${f(len(r.VB))}/17 = ${f(Math.abs(r.w4))} rad/s ${sen(r.w4)}`))+
+ sec('Puntos C y L (imagen de velocidad)',row('V_C = V_A + ω₃·AC',`${f(len(r.VC))} mm/s → ${q(r.VC)} cuadros`)+row('V_CA = ω₃·AC',`${f(Math.abs(r.w3)*43)} mm/s`)+row('V_L = ω₄·O₄L',`${f(Math.abs(r.w4))}(48) = ${f(len(r.VL))} → ${q(r.VL)} cuadros`)+
+  `<div class="nt">El triángulo <span class="key">abc</span> del polígono es semejante a ABC (escala ω₃); <span class="key">V_L</span> va ⊥ O₄L y es 48/17 veces V_B.</div>`)+
+ sec('Lazo 2 · polígono',row('V_N = V_C + V_NC = V_L + V_NL','')+row('V_NC ⊥ CN',`${f(len(r.VNC))} → ${q(r.VNC)} cuadros`)+row('V_NL ⊥ LN',`${f(len(r.VNL))} → ${q(r.VNL)} cuadros`)+row('V_N',`${f(len(r.VN))} → ${q(r.VN)} cuadros`)+
+  row('ω₅ = V_NC / CN',`${f(len(r.VNC))}/54 = ${f(Math.abs(r.w5))} rad/s ${sen(r.w5)}`)+row('ω₆ = V_NL / LN',`${f(len(r.VNL))}/24 = ${f(Math.abs(r.w6))} rad/s ${sen(r.w6)}`))+
+ sec('Pie M',row('V_M = V_L + ω₆·LM',`${f(len(r.VM))} mm/s → ${q(r.VM)} cuadros`)+row('V_ML = ω₆·LM',`${f(Math.abs(r.w6)*59)} mm/s`))+
+ sec('Analítico (vectores)',row('ω₃ · ω₄',`${f(r.w3)} · ${f(r.w4)} rad/s`)+row('ω₅ = ΔV·e₆ / (CN sen(θ₆−θ₅))',`${f(dot(dv,e6))} / (54·${f(s65,4)}) = ${f(r.w5)}`)+row('ω₆ = ΔV·e₅ / (LN sen(θ₆−θ₅))',`${f(dot(dv,e5))} / (24·${f(s65,4)}) = ${f(r.w6)}`)+
+  row('ΔV = V_L − V_C',cx(dv))+['VA','VBA','VB','VC','VL','VNC','VNL','VN','VM'].map(k=>row(k.replace(/^V/,'V_'),`${cx(r[k])} = ${pol(r[k])}`)).join(''))+
+ sec('Centros instantáneos (lazo 1)',row('C = n(n−1)/2 (6 eslabones)','15 centros')+row('I₂₄ = O₂O₄ ∩ AB',`(${f(i24)}; 0) ${i24<0||i24>d?'fuera → mismo sentido':'entre pivotes → sentido contrario'}`)+
+  row('ω₄ = ω₂·I₂₄I₁₂ / I₂₄I₁₄',`${f(w2)}·${f(Math.abs(i24),2)}/${f(Math.abs(i24-d),2)} = ${f(w2*Math.abs(i24)/Math.abs(i24-d))}`)+row('I₁₃ = O₂A ∩ O₄B',`(${f(I13[0])}; ${f(I13[1])})`)+row('ω₃ = V_A / I₁₃A',`${f(len(r.VA))}/${f(i13A)} = ${f(len(r.VA)/i13A)}`))}
+const chs=document.getElementById('chs');[60,0,30,90,120,150,180,240,300].forEach(t=>{const b=document.createElement('button');b.textContent=t===60?'60° (defensa)':t+'°';b.dataset.t=t;b.onclick=()=>show(t);chs.appendChild(b)});
+show(60);
+</script>
+</body>
+</html>
