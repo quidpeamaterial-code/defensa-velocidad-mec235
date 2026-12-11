@@ -1,0 +1,288 @@
+% =====================================================================
+%  DEFENSA DE TEMA · ANÁLISIS DE VELOCIDAD · MEC-235 · UMSA
+%  Problema resuelto: pata de seis barras de un cuadrúpedo
+%  Compilar con XeLaTeX DOS veces desde esta carpeta.
+% =====================================================================
+\documentclass[11pt,letterpaper,oneside,openany]{book}
+
+\makeatletter
+\def\input@path{{../libro/}{../solucionario/}}
+\makeatother
+\PassOptionsToPackage{section,below}{placeins}
+\input{preambulo}
+\input{estilo_solucionario}
+\graphicspath{{./}{../solucionario/}}
+
+\newcommand{\documenttitlehf}{Mecanismos \textperiodcentered\ Defensa: velocidad de un seis barras}
+\newcommand{\coursecode}{MEC-235}
+\newcommand{\coursename}{UMSA}
+\renewcommand{\chaptertitlename}{Tema}
+
+\hypersetup{
+	pdftitle={Defensa de tema: Análisis de velocidad de una pata de cuadrúpedo (MEC-235)},
+	pdfauthor={Alan Javier Quispe Paucara},
+	pdfsubject={Problema resuelto: velocidades de un seis barras Watt II}
+}
+
+\begin{document}
+\frontmatter
+\input{portada_cuadrupedo}
+
+\mainmatter
+\ActivarPestanas
+\Examen{Análisis de velocidad: pata de seis barras}{Velocidad}
+
+\begin{enunciado}
+Universidad Mayor de San Andrés\\
+Facultad de Ingeniería\\
+Ing. Mecánica . Ing. Mecatrónica
+
+\begin{center}
+	\textbf{MECANISMOS \quad Defensa de tema \quad Análisis de velocidad}
+\end{center}
+
+\textbf{Contexto.-} En el cuadrúpedo de Encinas, Nina y Panigrahi (2026) cada pata es un mecanismo de seis barras
+movido por un solo motor; al cambiar la longitud del eslabón $D$ de 8 a 13\,mm, la altura del paso cambia de 17.9 a
+69.4\,mm. Se analiza una pata de diseño propio, con medidas enteras y $D=10$\,mm.
+
+\textbf{Problema.-} La pata de la figura es un seis barras Watt II con: bancada $O_2O_4=20$\,mm (sobre el eje $x$);
+manivela $O_2A=a=10$\,mm; acoplador ternario $ABC$ con $AB=18$, $BC=28$, $AC=43$\,mm; balancín ternario $O_4BL$ con
+$O_4B=17$, $O_4L=48$, $BL=64$\,mm; biela $CN=54$\,mm; pie ternario $LNM$ con $LN=24$, $LM=59$, $NM=68$\,mm. El motor
+gira a 60\,rpm en sentido antihorario; en el instante analizado $\theta_2=60^\circ$.
+
+Calcular gráfica y analíticamente:
+
+\hspace*{0.6cm}\begin{tabular}{@{}p{6.6cm}p{7.4cm}@{}}
+	a) Dibujo a escala: $\theta_3$ y $\theta_4$. & b) $\mathbf V_A$, $\mathbf V_B$, $\mathbf V_C$, $\mathbf V_L$ (lazo 1).\\[2pt]
+	c) $\mathbf V_N$, $\omega_5$ y $\omega_6$ (lazo 2). & d) Velocidad del pie $\mathbf V_M$.\\[2pt]
+	\multicolumn{2}{@{}l}{e) Comprobar $\omega_3$ y $\omega_4$ con los centros instantáneos $I_{13}$ e $I_{24}$.}
+\end{tabular}
+\end{enunciado}
+
+\SolucionExamen
+\PartePractica*
+
+\begin{Pregunta}{1}{Pata de seis barras Watt II ($a=10$\,mm, $\theta_2=60^\circ$, 60\,rpm)}
+\Datos{$d=20$; $a=10$; $AB=18$, $BC=28$, $AC=43$; $O_4B=17$, $O_4L=48$, $BL=64$; $CN=54$; $LN=24$, $LM=59$,
+	$NM=68$ (mm); $\theta_2=60^\circ$; $n=60$\,rpm antihorario.}
+\Solucion
+\begin{nota}
+	Ángulos desde el eje $+x$ (de $O_2$ hacia $O_4$), antihorario positivo; $\omega$ positivo es antihorario.
+	\[
+	\omega_2=\frac{2\pi n}{60}=\frac{2\pi(60)}{60}=6.283\ \text{rad/s}\quad(+,\ \text{antihorario})
+	\]
+\end{nota}
+
+\Paso{Movilidad, clasificación y función de cada eslabón}
+\[
+M=3(n-1)-2j_1=3(6-1)-2(7)=1\ \text{GDL}
+\]
+Los dos eslabones ternarios (3 y 4) comparten el pasador $B$: es un \textbf{seis barras Watt II}, es decir, dos
+cuatro barras en serie. El lazo 1 ($O_2ABO_4$) cumple Grashof con la manivela junto a la bancada:
+\[
+s+l=10+20=30\ <\ p+q=18+17=35
+\]
+\begin{Centro}
+	\begin{tabular}{clll}
+		\toprule
+		\textbf{Eslabón} & \textbf{Nombre} & \textbf{Pares} & \textbf{Función}\\
+		\midrule
+		1 & Bancada & $O_2$, $O_4$ & Fija: cuerpo del robot\\
+		2 & Manivela ($D$) & $O_2$, $A$ & \textbf{Elemento motriz}: gira 360°\\
+		3 & Acoplador ternario & $A$, $B$, $C$ & Lleva el movimiento a $B$ y a $C$\\
+		4 & Balancín ternario & $O_4$, $B$, $L$ & Oscila y lleva el muslo hasta $L$\\
+		5 & Biela & $C$, $N$ & Empuja el pie\\
+		6 & Pie ternario & $L$, $N$ (y la punta $M$) & \textbf{Salida}: $M$ dibuja el paso\\
+		\bottomrule
+	\end{tabular}
+\end{Centro}
+
+\Paso{a) Dibujo a escala con regla, compás y transportador}
+Cada punto nuevo es el corte de dos arcos trazados desde puntos ya conocidos:
+\begin{enumerate}[label=\arabic*)]
+	\item Regla: bancada $O_2O_4=20$\,mm.
+	\item Transportador en $O_2$: $60^\circ$; manivela $a=10$\,mm $\Rightarrow A$.
+	\item Arcos $A$:18 y $O_4$:17 $\Rightarrow B$ (arriba).
+	\item Arcos $A$:43 y $B$:28 $\Rightarrow C$ (a la derecha).
+	\item Arcos $O_4$:48 y $B$:64 $\Rightarrow L$ (abajo).
+	\item Arcos $C$:54 y $L$:24 $\Rightarrow N$.
+	\item Arcos $L$:59 y $N$:68 $\Rightarrow M$ (punta del pie).
+	\item Transportador: $\theta_3\approx27.5^\circ$ en $A$ y $\theta_4\approx86.7^\circ$ en $O_4$.
+\end{enumerate}
+\begin{figura}
+	\begin{tikzpicture}[scale=0.1]
+		\draw[malla, step=5] (-10,-110) grid (120,25);
+		\draw[gray, dashed, line width=0.6pt] plot[smooth cycle] coordinates {(83.5,-86.0)(68.0,-95.6)(53.7,-101.6)(42.6,-104.4)(35.2,-105.3)(31.1,-104.9)(29.7,-103.8)(30.3,-102.2)(32.4,-100.1)(35.8,-97.7)(40.1,-94.9)(45.4,-91.9)(51.6,-88.6)(58.7,-84.9)(66.3,-80.8)(74.2,-76.1)(81.5,-71.0)(87.5,-65.8)(92.0,-61.2)(94.7,-57.5)(96.1,-55.0)(96.7,-53.2)(97.2,-52.1)(98.1,-51.1)(99.7,-50.0)(101.9,-48.8)(104.7,-47.5)(107.6,-46.0)(110.5,-44.6)(113.0,-43.7)(114.8,-43.5)(115.6,-44.7)(115.0,-47.9)(112.3,-53.8)(106.7,-62.8)(97.0,-74.2)};
+		\fill[ColB!15] (5,8.660) -- (20.966,16.973) -- (47.989,9.641) -- cycle;
+		\fill[ColC!12] (20,0) -- (20.966,16.973) -- (36.162,-45.197) -- cycle;
+		\fill[ColD!10] (36.162,-45.197) -- (60.061,-42.993) -- (29.710,-103.843) -- cycle;
+		\draw[ColD, eslabon] (0,0) -- (20,0);
+		\draw[ColB, eslabon] (5,8.660) -- (20.966,16.973) -- (47.989,9.641);
+		\draw[ColB, thick] (5,8.660) -- (47.989,9.641);
+		\draw[ColC, eslabon] (20.966,16.973) -- (20,0) -- (36.162,-45.197);
+		\draw[ColC, thick] (20.966,16.973) -- (36.162,-45.197);
+		\draw[ColX, eslabon] (47.989,9.641) -- (60.061,-42.993);
+		\draw[ColD, eslabon] (36.162,-45.197) -- (60.061,-42.993) -- (29.710,-103.843);
+		\draw[ColD, thick] (36.162,-45.197) -- (29.710,-103.843);
+		\draw[ColA, eslabon] (0,0) -- (5,8.660);
+		\Fijo{(0,0)} \Fijo{(20,0)}
+		\Pin{(5,8.660)} \Pin{(20.966,16.973)} \Pin{(47.989,9.641)} \Pin{(36.162,-45.197)} \Pin{(60.061,-42.993)}
+		\fill (29.710,-103.843) circle (0.9);
+		\node[etq, below left=1pt and 6pt] at (0,0) {$O_2$};
+		\node[etq, below right=1pt and 6pt] at (20,0) {$O_4$};
+		\node[etq, left=2pt] at (5,8.660) {$A$};
+		\node[etq, above=2pt] at (20.966,16.973) {$B$};
+		\node[etq, right=2pt] at (47.989,9.641) {$C$};
+		\node[etq, left=2pt] at (36.162,-45.197) {$L$};
+		\node[etq, right=2pt] at (60.061,-42.993) {$N$};
+		\node[etq, below=2pt] at (29.710,-103.843) {$M$};
+		\draw[ColA] (3,0) arc[start angle=0, end angle=60, radius=3] node[pos=0.5, right, font=\scriptsize]{$\theta_2$};
+	\end{tikzpicture}
+	\caption{Pata a escala en $\theta_2=60^\circ$ (cuadrícula de 5\,mm). Verde: acoplador $ABC$; violeta: balancín
+		$O_4BL$; naranja: biela $CN$; azul: pie $LNM$.}
+\end{figura}
+
+\Paso{Posición del lazo 1 (Norton)}
+El lazo 1 es un cuatro barras con $a=10$, $b=AB=18$, $c=O_4B=17$ y $d=20$\,mm:
+\[\begin{aligned}[t]
+	K_1&=\frac{d}{a}=2 & K_2&=\frac{d}{c}=1.1765 & K_4&=\frac{d}{b}=1.1111\\
+	K_3&=\frac{a^2-b^2+c^2+d^2}{2ac}=1.3676 & K_5&=\frac{c^2-d^2-a^2-b^2}{2ab}=-1.4861
+\end{aligned}\]
+\[\begin{aligned}
+	A&=\cos60^\circ-2-1.1765\cos60^\circ+1.3676=-0.7206 & B&=-2\sin60^\circ=-1.7321\\
+	C&=2-(1.1765+1)\cos60^\circ+1.3676=2.2794 & E&=-2\sin60^\circ=-1.7321\\
+	D&=\cos60^\circ-2+1.1111\cos60^\circ-1.4861=-2.4306 & F&=2+(1.1111-1)\cos60^\circ-1.4861=0.5694
+\end{aligned}\]
+\[
+\theta_4=2\arctg\left(\frac{1.7321-3.0936}{-1.4412}\right)=86.74^\circ\qquad
+\theta_3=2\arctg\left(\frac{1.7321-2.9217}{-4.8611}\right)=27.50^\circ
+\]
+El signo $-$ es el que deja $B$ arriba, como en el dibujo. Los demás puntos salen de los triángulos:
+\begin{Centro}
+	\begin{tabular}{cccc}
+		\toprule
+		\textbf{Punto} & \textbf{Coordenadas (mm)} & \textbf{Punto} & \textbf{Coordenadas (mm)}\\
+		\midrule
+		$A$ & $(5.000;\ 8.660)$ & $L$ & $(36.162;\ -45.197)$\\
+		$B$ & $(20.966;\ 16.973)$ & $N$ & $(60.061;\ -42.993)$\\
+		$C$ & $(47.989;\ 9.641)$ & $M$ & $(29.710;\ -103.843)$\\
+		\bottomrule
+	\end{tabular}
+\end{Centro}
+\noindent Direcciones de la biela y del pie: $\theta_5=\angle CN=-77.08^\circ$, $\theta_6=\angle LN=5.27^\circ$.
+
+\Paso{b) y c) Polígono de velocidades (método gráfico)}
+Escala: 1\,cm $=20$\,mm/s. Todo el polígono sale de un solo polo $o$:
+\begin{enumerate}[label=\arabic*)]
+	\item $oa=\mathbf V_A$: $V_A=a\omega_2=10(6.283)=62.83$\,mm/s, $\perp O_2A$ (3.14\,cm).
+	\item Lazo 1: $\mathbf V_B=\mathbf V_A+\mathbf V_{BA}$. Por $a$, $\perp AB$; por $o$, $\perp O_4B$; se cortan en $b$:
+	$ab=V_{BA}=32.9$ y $ob=V_B=39.3$\,mm/s.
+	\item $\omega_3=V_{BA}/AB=32.9/18=1.83$\,rad/s \textbf{horario}; $\omega_4=V_B/O_4B=39.3/17=2.31$\,rad/s \textbf{antihorario}.
+	\item Imagen de velocidad del acoplador: $c$ en el corte de $\perp AC$ por $a$ y $\perp BC$ por $b$: $oc=V_C=70.7$\,mm/s.
+	\item $L$ gira con el balancín: $ol=V_L=\omega_4\,O_4L=2.311(48)=110.9$\,mm/s, $\perp O_4L$.
+	\item Lazo 2: $\mathbf V_N=\mathbf V_C+\mathbf V_{NC}=\mathbf V_L+\mathbf V_{NL}$. Por $c$, $\perp CN$; por $l$, $\perp LN$; se cortan en
+	$n$: $cn=165.6$, $ln=47.7$, $on=V_N=109.3$\,mm/s.
+	\item $\omega_5=V_{NC}/CN=165.6/54=3.07$\,rad/s \textbf{antihorario}; $\omega_6=V_{NL}/LN=47.7/24=1.99$\,rad/s \textbf{horario}.
+	\item Imagen del pie: $m$ en el corte de $\perp LM$ por $l$ y $\perp NM$ por $n$: $om=V_M=51.6$\,mm/s.
+\end{enumerate}
+\begin{figura}
+	\begin{tikzpicture}[scale=1.3]
+		\draw[malla, step=0.5] (-3.2,-2.8) grid (6,3);
+		\draw[vec, ColA] (0,0) -- (-2.721,1.571);
+		\draw[vec, ColC] (0,0) -- (-1.961,0.112);
+		\draw[vec, ColB] (-2.721,1.571) -- (-1.961,0.112);
+		\fill[ColB!15] (-2.721,1.571) -- (-1.961,0.112) -- (-2.631,-2.358) -- cycle;
+		\draw[ColB, thick] (-2.721,1.571) -- (-2.631,-2.358) -- (-1.961,0.112);
+		\draw[vec, ColX] (0,0) -- (-2.631,-2.358);
+		\draw[vec, ColC!70!blue] (0,0) -- (5.222,1.867);
+		\draw[vec, orange] (-2.631,-2.358) -- (5.441,-0.507);
+		\draw[vec, ColD] (5.222,1.867) -- (5.441,-0.507);
+		\draw[vec, ColB!70!black] (0,0) -- (5.441,-0.507);
+		\fill[ColD!12] (5.222,1.867) -- (5.441,-0.507) -- (-0.604,2.508) -- cycle;
+		\draw[ColD, thick] (5.222,1.867) -- (-0.604,2.508) -- (5.441,-0.507);
+		\draw[vec, black, line width=1.2pt] (0,0) -- (-0.604,2.508);
+		\fill (0,0) circle (1.6pt) node[below right, font=\small]{$o$};
+		\foreach \p/\n/\pos in {(-2.721,1.571)/a/left,(-1.961,0.112)/b/below,(-2.631,-2.358)/c/below left,(5.222,1.867)/l/right,(5.441,-0.507)/n/right,(-0.604,2.508)/m/above}{\fill \p circle (1.3pt) node[\pos, font=\small]{$\n$};}
+		\node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west] at (-3.1,2.95) {1\,cm $=20$\,mm/s};
+	\end{tikzpicture}
+	\caption{Polígono de velocidades de la pata: $oa=\mathbf V_A$, $ob=\mathbf V_B$, $oc=\mathbf V_C$, $ol=\mathbf V_L$,
+		$on=\mathbf V_N$, $om=\mathbf V_M$. Los triángulos $abc$ y $lnm$ son las imágenes del acoplador y del pie.}
+\end{figura}
+
+\Paso{e) Comprobación con centros instantáneos (lazo 1)}
+La pata tiene $C=\frac{6(5)}{2}=15$ centros; para comprobar $\omega_3$ y $\omega_4$ basta el lazo 1, con
+$C=\frac{4(3)}{2}=6$. Primarios: $I_{12}=O_2$, $I_{23}=A$, $I_{34}=B$, $I_{14}=O_4$. Por Kennedy:
+\[
+I_{24}=\overline{O_2O_4}\cap\overline{AB}=(-11.634;\ 0)\qquad I_{13}=\overline{O_2A}\cap\overline{O_4B}=(22.187;\ 38.428)
+\]
+\begin{eqbox}
+	\[
+	\omega_4=\omega_2\,\frac{\overline{I_{24}I_{12}}}{\overline{I_{24}I_{14}}}\qquad\qquad \omega_3=\frac{V_A}{\overline{I_{13}A}}
+	\]
+\end{eqbox}
+\[
+\omega_4=6.283\,\frac{11.634}{31.634}=2.311\ \text{rad/s (antihorario)}\qquad
+\omega_3=\frac{62.83}{34.373}=1.828\ \text{rad/s (horario)}
+\]
+$I_{24}$ cae fuera del segmento $O_2O_4$, por eso $\omega_4$ gira en el mismo sentido que $\omega_2$.
+
+\Paso{Comprobación analítica de las velocidades}
+Lazo 1 (Norton):
+\[\begin{aligned}[t]
+	\omega_3&=\frac{a\,\omega_2}{b}\,\frac{\sin(\theta_4-\theta_2)}{\sin(\theta_3-\theta_4)}=3.4907\,\frac{\sin26.74^\circ}{\sin(-59.24^\circ)}=-1.828\ \text{rad/s}\\
+	\omega_4&=\frac{a\,\omega_2}{c}\,\frac{\sin(\theta_2-\theta_3)}{\sin(\theta_4-\theta_3)}=3.6960\,\frac{\sin32.50^\circ}{\sin59.24^\circ}=2.311\ \text{rad/s}
+\end{aligned}\]
+Lazo 2: de $\mathbf V_C+\omega_5\,\mathbf k\times\mathbf r_{NC}=\mathbf V_L+\omega_6\,\mathbf k\times\mathbf r_{NL}$, multiplicando
+escalarmente por $\mathbf e_6$ y por $\mathbf e_5$:
+\begin{eqbox}
+	\[
+	\omega_5=\frac{\Delta\mathbf V\cdot\mathbf e_6}{CN\,\sin(\theta_6-\theta_5)}\qquad
+	\omega_6=\frac{\Delta\mathbf V\cdot\mathbf e_5}{LN\,\sin(\theta_6-\theta_5)}\qquad \Delta\mathbf V=\mathbf V_L-\mathbf V_C
+	\]
+\end{eqbox}
+\[
+\Delta\mathbf V=157.062+j\,84.512,\qquad \sin(\theta_6-\theta_5)=\sin82.35^\circ=0.9911
+\]
+\[
+\omega_5=\frac{164.161}{54(0.9911)}=3.067\ \text{rad/s}\qquad \omega_6=\frac{-47.261}{24(0.9911)}=-1.987\ \text{rad/s}
+\]
+\begin{Centro}
+	\begin{tabular}{lrr}
+		\toprule
+		\textbf{Vector} & \textbf{Cartesiano (mm/s)} & \textbf{Polar (mm/s)}\\
+		\midrule
+		$\mathbf V_A$ & $-54.414+j\,31.416$ & $\Polar{62.832}{150.00}$\\
+		$\mathbf V_{BA}$ & $15.194-j\,29.184$ & $\Polar{32.903}{-62.50}$\\
+		$\mathbf V_B$ & $-39.220+j\,2.232$ & $\Polar{39.283}{176.74}$\\
+		$\mathbf V_C$ & $-52.622-j\,47.164$ & $\Polar{70.665}{-138.13}$\\
+		$\mathbf V_L$ & $104.440+j\,37.348$ & $\Polar{110.917}{19.68}$\\
+		$\mathbf V_{NC}$ & $161.442+j\,37.029$ & $\Polar{165.634}{12.92}$\\
+		$\mathbf V_{NL}$ & $4.380-j\,47.483$ & $\Polar{47.685}{-84.73}$\\
+		$\mathbf V_N$ & $108.820-j\,10.135$ & $\Polar{109.291}{-5.32}$\\
+		$\mathbf V_M$ & $-12.082+j\,50.169$ & $\Polar{51.603}{103.54}$\\
+		\bottomrule
+	\end{tabular}
+\end{Centro}
+\noindent Comprobación: $\mathbf V_A+\mathbf V_{BA}=-39.220+j\,2.232=\mathbf V_B$ y
+$\mathbf V_C+\mathbf V_{NC}=108.820-j\,10.135=\mathbf V_L+\mathbf V_{NL}=\mathbf V_N$.
+
+\Paso{d) Velocidad del pie}
+\[
+\mathbf V_M=\mathbf V_L+\omega_6\,\mathbf k\times\mathbf r_{ML}=\Polar{51.603}{103.54}\ \text{mm/s}
+\]
+Es tangente a la trayectoria del pie y apunta casi hacia arriba: en este instante el pie se está levantando.
+
+\begin{respuesta}
+	\begin{tabular}{@{}ll@{}}
+		a) Posición: & $\theta_3=27.50^\circ$, $\theta_4=86.74^\circ$\\
+		b) Lazo 1: & $V_A=62.83$, $V_B=39.28$, $V_C=70.67$, $V_L=110.92$ mm/s\\
+		& $\omega_3=-1.828$ rad/s (horario), $\omega_4=2.311$ rad/s (antihorario)\\
+		c) Lazo 2: & $V_N=109.29$ mm/s\\
+		& $\omega_5=3.067$ rad/s (antihorario), $\omega_6=-1.987$ rad/s (horario)\\
+		d) Pie: & $\mathbf V_M=\Polar{51.603}{103.54}$ mm/s\\
+		e) Centros: & $I_{24}=(-11.634;\,0)$, $I_{13}=(22.187;\,38.428)$ mm
+	\end{tabular}
+\end{respuesta}
+\end{Pregunta}
+
+\end{document}

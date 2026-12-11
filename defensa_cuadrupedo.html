@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuadrúpedo · Análisis de velocidad · MEC-235</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#d9dee6}
+body{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;color:#1d2433;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:#fff;transform-origin:50% 50%;box-shadow:0 12px 48px rgba(20,30,60,.28);overflow:hidden}
+.slide{position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .28s ease;background:#fff}
+.slide.on{visibility:visible;opacity:1}
+.slide::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:#161a36}
+.slide::after{content:"";position:absolute;left:14px;top:0;bottom:0;width:4px;background:#c9a45c}
+.cover::before,.cover::after,.ms::before,.ms::after{display:none}
+header.h{position:absolute;left:64px;right:56px;top:34px}
+.tag{font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#1a6a9a;display:flex;align-items:center;gap:12px}
+.tag::after{content:"";height:2px;width:70px;background:#c9a45c}
+h2{font-size:38px;line-height:1.18;font-weight:600;color:#14213d;margin-top:8px;letter-spacing:-.005em}
+.body{position:absolute;left:64px;right:56px;top:150px;bottom:66px}
+footer.f{position:absolute;left:64px;right:56px;bottom:18px;display:flex;justify-content:space-between;font-size:14px;color:#7a8599;border-top:1px solid #e2e7ee;padding-top:8px}
+footer.f b{color:#1a6a9a;font-weight:600}
+p,li{font-size:24px;line-height:1.42}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px;height:100%}
+.body.cols{height:auto}
+.cols.c64{grid-template-columns:1.35fr 1fr}
+.cols.c46{grid-template-columns:1fr 1.35fr}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.hoja{background-color:#f8fbfe;background-image:linear-gradient(#e2edf6 1px,transparent 1px),linear-gradient(90deg,#e2edf6 1px,transparent 1px);background-size:26px 26px;border:1px solid #cfe0ee;border-radius:12px;padding:16px 24px}
+.res{border:2px solid #1a8fd0;background:#eef8fe;border-radius:10px;padding:10px 18px}
+.warn{border-left:6px solid #c0392b;background:#fdf1ef;border-radius:8px;padding:12px 18px}
+.ok{border-left:6px solid #1e8449;background:#eef8f1;border-radius:8px;padding:12px 18px}
+.info{border-left:6px solid #1a6a9a;background:#eef5fb;border-radius:8px;padding:12px 18px}
+.eq{display:inline-block;background:#fbf3cf;border:1px solid #e6d27a;border-radius:8px;padding:8px 20px;font-size:28px;line-height:1.5}
+.eqs{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.ln{font-size:25px;line-height:1.75}
+.small{font-size:19px;color:#56627a}
+.st{font-size:20px;font-weight:700;color:#1a6a9a;margin:6px 0 2px;display:flex;align-items:center;gap:8px}
+.st::before{content:"";border-left:9px solid #1a8fd0;border-top:6px solid transparent;border-bottom:6px solid transparent}
+ul.pts{list-style:none;display:flex;flex-direction:column;gap:12px}
+ul.pts li{padding-left:28px;position:relative}
+ul.pts li::before{content:"";position:absolute;left:4px;top:13px;width:10px;height:10px;border-radius:2px;background:#c9a45c;transform:rotate(45deg)}
+[data-s]{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+[data-s].vis{opacity:1;transform:none}
+canvas{display:block}
+.fig{position:relative;border:1px solid #dbe3ec;border-radius:12px;background:#fff;overflow:hidden;min-height:0}
+.fig>canvas{position:absolute;left:0;top:0;width:100%!important;height:100%!important}
+.cap{font-size:16px;color:#66728a;margin-top:6px}
+table.tb{border-collapse:collapse;font-size:20px;width:100%}
+table.tb th{background:#14213d;color:#fff;font-weight:600;padding:7px 10px;text-align:center}
+table.tb td{padding:5px 10px;border-bottom:1px solid #e1e7ef;text-align:right;font-variant-numeric:tabular-nums}
+table.tb td:first-child{text-align:left}
+table.tb tr.hl td{background:#fff4d6;font-weight:700}
+table.tb tr.z td{background:#eef8f1}
+.good{color:#1e8449;font-weight:700}.bad{color:#c0392b;font-weight:700}
+.btn{font:600 18px "Segoe UI",sans-serif;border:1px solid #b8c6d8;background:#fff;color:#1d2433;border-radius:8px;padding:8px 16px;cursor:pointer}
+.btn.on{background:#14213d;color:#fff;border-color:#14213d}
+.btn:hover{border-color:#1a6a9a}
+/* ---------- math ---------- */
+m{font-family:Cambria,"Cambria Math","Times New Roman",serif;white-space:nowrap;font-size:1.06em;font-style:normal}
+m i{font-style:italic}
+m .op{margin:0 .24em}
+m .fn{margin:0 .1em 0 .14em}
+table.tb.lg{font-size:22px}table.tb.lg td{padding:10px 12px}
+m .tx{font-family:inherit}
+m sub,m sup{font-size:.7em;line-height:0;position:relative}
+m sub{vertical-align:baseline;top:.32em}
+m sup{vertical-align:baseline;top:-.5em}
+m .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .1em}
+m .fr>span{display:block;padding:0 .14em;line-height:1.22}
+m .fr>.de{border-top:.06em solid currentColor}
+m .sq{display:inline-flex;align-items:flex-end;white-space:nowrap}
+m .sq .rs{line-height:1.1;margin-right:-.04em}
+m .sq .ra{border-top:.06em solid currentColor;line-height:1.15;padding:0 .06em}
+m .sq.big{align-items:stretch;vertical-align:middle}
+m .sq.big .rs{font-size:2.3em;line-height:1;font-weight:300;display:flex;align-items:flex-end}
+m .sq.big .ra{display:inline-flex;align-items:center;padding-top:.08em}
+m .lr{display:inline-flex;align-items:center;vertical-align:middle}
+m .lr.big>.dl{font-size:2.05em;line-height:1;font-weight:300;transform:scaleY(1.08)}
+m .ov{display:inline-block;border-top:.06em solid currentColor;line-height:1.1;padding-top:.04em}
+m .bf{font-weight:700;font-style:normal}
+/* ---------- cover ---------- */
+.cover{background:linear-gradient(180deg,#fbf8f1 0%,#f3e7cd 58%,#e3c792 100%)}
+.cv-band{position:absolute;left:0;top:0;bottom:0;width:420px;background:#161a36;padding:120px 46px 0 50px;color:#cdb27a}
+.cv-band::after{content:"";position:absolute;right:-14px;top:0;bottom:0;width:14px;background:linear-gradient(90deg,rgba(22,26,54,.35),transparent)}
+.cv-k{font-family:"Segoe Print","Segoe Script",cursive;color:#e7e1d0;font-size:22px;margin-top:34px}
+.cv-v{font-family:"Times New Roman",Georgia,serif;font-weight:700;font-size:38px;line-height:1.25;margin-top:6px}
+.cv-d{font-family:"Times New Roman",Georgia,serif;font-size:28px;margin-top:4px}
+.cv-sig{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-family:"Segoe Print","Segoe Script",cursive;color:#fff;font-size:44px;transform:rotate(-4deg)}
+.cv-main{position:absolute;left:470px;right:60px;top:0;bottom:0}
+.cv-img{position:absolute;left:0;right:0;top:44px;height:420px;background:#fff;border-radius:6px;box-shadow:0 10px 30px rgba(60,40,10,.18);overflow:hidden}
+.cv-img img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.cv-img figcaption{position:absolute;right:12px;bottom:8px;font-size:13px;color:#7b7b7b;background:rgba(255,255,255,.8);padding:2px 8px;border-radius:4px}
+.cv-tt{position:absolute;left:0;top:500px;font-family:"Times New Roman",Georgia,serif;font-size:104px;color:#0f1a3c;letter-spacing:.01em;text-shadow:3px 3px 0 rgba(15,26,60,.15)}
+.cv-sub{position:absolute;left:4px;top:628px;font-family:"Times New Roman",Georgia,serif;font-size:36px;color:#0f1a3c}
+.cv-sub2{position:absolute;left:4px;top:680px;right:40px;font-family:"Times New Roman",Georgia,serif;font-size:25px;color:#2b3350}
+.cv-inst{position:absolute;left:4px;top:760px;font-family:"Times New Roman",Georgia,serif;font-size:22px;line-height:1.45;color:#3a3f55}
+.cv-code{position:absolute;right:0;bottom:36px;font-family:"Times New Roman",Georgia,serif;font-size:34px;color:#0f1a3c}
+/* ---------- cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.card{border:1px solid #dbe3ec;border-radius:14px;padding:22px 24px;background:#fff;box-shadow:0 2px 10px rgba(20,33,61,.05)}
+.card .v{font-size:30px;font-weight:700;color:#14213d;border-bottom:3px solid #c9a45c;display:inline-block;margin-bottom:10px}
+.card p{font-size:22px}
+.route{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.route>div{border:1px solid #dbe3ec;border-radius:14px;padding:18px;background:#fff;position:relative}
+.route .k{display:inline-flex;width:44px;height:44px;border-radius:50%;background:#14213d;color:#fff;font-weight:700;font-size:22px;align-items:center;justify-content:center}
+.route b{display:block;font-size:23px;margin:12px 0 6px;color:#14213d}
+.route span.d{font-size:18px;color:#56627a;line-height:1.4;display:block}
+.route>div:not(:last-child)::after{content:"";position:absolute;right:-14px;top:36px;border-left:10px solid #c9a45c;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.photo{border-radius:12px;overflow:hidden;border:1px solid #dbe3ec;background:#fff}
+.photo img{width:100%;display:block}
+.ref p{font-size:22px;padding-left:44px;text-indent:-44px;margin-bottom:16px;line-height:1.45}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px;align-content:start}
+details{border:1px solid #dbe3ec;border-radius:10px;padding:10px 16px;background:#fff}
+details summary{font-size:20px;font-weight:600;cursor:pointer;color:#14213d}
+details p{font-size:19px;margin-top:8px;color:#2d3850}
+.pz{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pz>div{border:2px dashed #b9c6d6;border-radius:12px;padding:16px 18px;font-size:22px;line-height:1.6}
+.pz small{display:block;font-size:15px;font-weight:700;color:#1a6a9a;text-transform:uppercase;letter-spacing:.08em}
+.enun{font-size:24px}
+.enun ol{margin:10px 0 0 34px}
+.enun li{font-size:23px}
+.datos{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:23px}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;background:#eef2f7;font-size:17px;color:#33415c;vertical-align:middle}
+/* ---------- motion study ---------- */
+.ms{background:#e7ebf1}
+.win{position:absolute;left:14px;right:14px;top:12px;bottom:12px;display:flex;flex-direction:column;background:#f3f5f8;border:1px solid #b6c1cf;border-radius:8px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.tbar{height:36px;flex:none;background:linear-gradient(#fdfdfe,#e2e7ee);border-bottom:1px solid #c3ccd8;display:flex;align-items:center;padding:0 14px;font-size:15px;font-weight:600;color:#2a3a55;gap:10px}
+.tbar .lg{width:18px;height:18px;border-radius:4px;background:linear-gradient(135deg,#c0392b,#7d3c98)}
+.tbar .r{margin-left:auto;font-weight:400;color:#5b6880}
+.ribbon{height:62px;flex:none;display:flex;align-items:center;gap:14px;padding:0 14px;background:#fff;border-bottom:1px solid #d3dae4}
+.rb{font:600 16px "Segoe UI",sans-serif;border:1px solid #b9c5d6;background:linear-gradient(#fff,#eef2f7);border-radius:6px;padding:8px 14px;cursor:pointer;color:#1d2a40;white-space:nowrap}
+.rb:hover{border-color:#1a6a9a}
+.rb.pri{background:linear-gradient(#2d7fc1,#1a5f9a);color:#fff;border-color:#174f80;min-width:150px}
+.rgrp{display:flex;align-items:center;gap:8px;padding-left:14px;border-left:1px solid #e0e5ec;font-size:15px;color:#4a5670;white-space:nowrap}
+.seg{display:flex}
+.seg button{font:600 15px "Segoe UI",sans-serif;border:1px solid #b9c5d6;background:#fff;padding:7px 12px;cursor:pointer;color:#1d2a40}
+.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:none}
+.seg button.on{background:#14213d;color:#fff;border-color:#14213d}
+.rgrp select,.rgrp input{font:15px "Segoe UI",sans-serif;padding:6px 8px;border:1px solid #b9c5d6;border-radius:6px;background:#fff}
+.rgrp input{width:76px}
+.main{flex:1;display:flex;gap:8px;padding:8px;min-height:0}
+.tree{width:292px;flex:none;background:#fff;border:1px solid #d3dae4;border-radius:6px;padding:8px 12px;font-size:15px;overflow:hidden}
+.tree .th{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a6a9a;margin:6px 0 4px}
+.tree ul{list-style:none}
+.tree li{font-size:15px;line-height:1.65;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.tree li.i{padding-left:16px;border-left:1px dotted #aab4c3;margin-left:6px}
+.tree li em{font-size:12px;color:#7a8599;font-style:normal;border:1px solid #cfd6e0;border-radius:4px;padding:0 4px}
+.sw{width:12px;height:12px;border-radius:3px;flex:none}
+.tree label{display:flex;align-items:center;gap:7px;font-size:15px;line-height:1.6;cursor:pointer}
+table.ro{width:100%;border-collapse:collapse;font-size:15px;margin-top:2px}
+table.ro td{padding:2px 4px;border-bottom:1px solid #edf0f4;font-variant-numeric:tabular-nums}
+table.ro td:last-child{text-align:right;font-weight:600}
+.vp{flex:1;position:relative;border:1px solid #b9c6d6;border-radius:6px;overflow:hidden;min-width:0;cursor:grab}
+.vp canvas{position:absolute;inset:0;width:100%;height:100%}
+.plots{width:500px;flex:none;display:flex;flex-direction:column;gap:8px}
+.plots canvas{width:100%;height:195px;border:1px solid #d3dae4;border-radius:6px;background:#fff}
+.tl{height:148px;flex:none;border-top:1px solid #c3ccd8;background:#fff;position:relative;cursor:pointer}
+.tl canvas{position:absolute;inset:0;width:100%;height:100%}
+/* ---------- chrome ---------- */
+#prog{position:absolute;left:0;top:0;height:4px;background:#c9a45c;z-index:5;transition:width .3s}
+#nav{position:fixed;right:14px;top:12px;display:flex;gap:6px;z-index:20;opacity:.25;transition:opacity .2s}
+#nav:hover{opacity:1}
+#nav button{font:600 16px "Segoe UI",sans-serif;width:40px;height:34px;border-radius:8px;border:1px solid #9aa6b8;background:#fff;cursor:pointer}
+#ov{position:fixed;inset:0;background:rgba(14,20,40,.86);z-index:30;display:none;padding:40px 60px;overflow:auto}
+#ov.on{display:block}
+#ov h3{color:#fff;font-size:22px;margin-bottom:18px;font-weight:600}
+#ov .g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#ov button{text-align:left;font:15px "Segoe UI",sans-serif;padding:10px 12px;border-radius:8px;border:1px solid #3b4668;background:#1d2645;color:#e6ebf5;cursor:pointer}
+#ov button.cur{border-color:#c9a45c;background:#2a3560}
+#ov button span{color:#c9a45c;font-weight:700;margin-right:6px}
+#blank{position:fixed;inset:0;background:#fff;z-index:40;display:none}
+#blank.on{display:block}
+#help{position:fixed;left:14px;bottom:12px;font:13px "Segoe UI",sans-serif;color:#5b6577;z-index:20;opacity:0;transition:opacity .3s;pointer-events:none}
+#help.on{opacity:.9}
+/* ---------- v3: práctica, roles, pasos ---------- */
+.nota{display:none}
+#notes{display:none}
+body.stk #notes{padding:14px 16px 90px;border-top:3px solid #c9a45c}
+body.stk #notes h4{font-size:11px}
+#nav{z-index:45}
+body.stk #notes .t{font-size:18px;margin-bottom:8px;padding-right:0}
+body.stk #notes p,body.stk #notes li{font-size:15px;line-height:1.45}
+body.stk #notes .stpn{font-size:12px}
+body.stk #help{display:none}
+html,body{overscroll-behavior:none;overflow:hidden;width:100%;height:100%}
+#stage{position:fixed!important}
+@media (hover:none){#nav{opacity:.9}#nav button{width:46px;height:40px;font-size:20px}}
+#ansBtn{position:fixed;left:12px;bottom:12px;z-index:40;background:#c9a45c;color:#14213d;border:0;border-radius:22px;padding:10px 18px;font:700 15px "Segoe UI",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
+#ans{display:none;position:fixed;inset:0;z-index:60;background:#0f1a33;color:#e8edf6;overflow:auto;padding:0 0 40px;font-family:"Segoe UI",system-ui,sans-serif}
+#ans.on{display:block}
+#ans .ah{position:sticky;top:0;background:#0f1a33;display:flex;justify-content:space-between;align-items:center;padding:12px 16px 6px;z-index:2}
+#ans .ah b{font-size:19px;color:#ffd98a}
+#ans .ah button{background:#27365e;color:#fff;border:0;border-radius:10px;width:42px;height:38px;font-size:18px;cursor:pointer}
+#ans .chs{position:sticky;top:56px;background:#0f1a33;display:flex;flex-wrap:wrap;gap:6px;padding:4px 16px 10px;z-index:2;border-bottom:1px solid #27365e}
+#ans .chs button{background:#1d2a4d;color:#cfd8ea;border:1px solid #33467a;border-radius:16px;padding:6px 12px;font:600 14px "Segoe UI",sans-serif;cursor:pointer}
+#ans .chs button.on{background:#c9a45c;color:#14213d;border-color:#c9a45c}
+#ansB{max-width:760px;margin:0 auto;padding:4px 16px}
+#ans h5{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8fd3ff;margin:16px 0 6px}
+#ans .r{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #1f2c52;font-size:15px}
+#ans .r span{color:#9fb0cf;flex:0 0 auto}
+#ans .r b{color:#fff;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+body.practica #notes{display:block;position:fixed;right:0;top:0;bottom:0;width:430px;background:#14213d;color:#e8edf6;padding:22px 24px 40px;overflow:auto;z-index:25}
+#notes h4{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#c9a45c;margin-bottom:4px;font-weight:700}
+#notes .t{font-size:22px;font-weight:700;color:#fff;margin-bottom:12px;line-height:1.25}
+#notes .stpn{font-size:13px;color:#9fb0cf;margin-bottom:12px}
+#notes p,#notes li{font-size:17px;line-height:1.5;margin-bottom:8px}
+#notes ul,#notes ol{padding-left:20px}
+#notes b{color:#ffd98a}
+#notes .say{border-left:4px solid #c9a45c;padding:2px 0 2px 12px;margin:8px 0 12px}
+#notes .bd{background:#1f2c52;border-radius:8px;padding:10px 12px;margin:10px 0}
+#notes .bd::before{content:"En la pizarra";display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8fd3ff;font-weight:700;margin-bottom:4px}
+#notes .q{background:#3a2440;border-radius:8px;padding:10px 12px;margin:10px 0}
+#notes .q::before{content:"Si preguntan";display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#ffb3c7;font-weight:700;margin-bottom:4px}
+#notes m{color:#fff}
+.pbadge{display:none}
+body.practica .pbadge{display:block;position:absolute;right:40px;top:30px;background:#c0392b;color:#fff;font:700 20px "Segoe UI",sans-serif;padding:8px 18px;border-radius:8px;letter-spacing:.08em;z-index:3}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip.big{font-size:21px;padding:9px 18px;background:#eef5fb;border:1px solid #cfe0ee;color:#14213d;border-radius:999px}
+.chip.big b{color:#1a6a9a}
+.roles{display:flex;flex-direction:column;gap:12px}
+.role{display:grid;grid-template-columns:50px 1fr;gap:2px 14px;align-items:center;border:1px solid #dbe3ec;border-radius:12px;padding:10px 16px;background:#fff}
+.role .n{width:44px;height:44px;border-radius:50%;color:#fff;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;grid-row:span 2}
+.role b{font-size:23px;color:#14213d}
+.role span{font-size:18px;color:#4a5670;line-height:1.35}
+.stp{display:flex;gap:12px;align-items:baseline;font-size:21px;line-height:1.4;padding:6px 0;border-bottom:1px dashed #d3e0ec}
+.stp>i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:#14213d;color:#fff;font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;position:relative;top:-2px}
+.stp.r>i{background:#1e8449}
+table.tb.xl{font-size:24px}table.tb.xl td,table.tb.xl th{padding:12px 16px}
+table.tb.xl td{text-align:center}
+.strip{display:flex;gap:18px;align-items:stretch}
+.strip>*{flex:1}
+.prbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vt{display:grid;grid-template-columns:auto auto auto;gap:6px 26px;font-size:22px;align-items:center}
+.vt .h{font-size:15px;font-weight:700;color:#1a6a9a;text-transform:uppercase;letter-spacing:.06em}
+.kchip{display:inline-block;font:600 15px "Segoe UI",sans-serif;padding:2px 9px;border-radius:6px;background:#14213d;color:#fff;margin:0 2px}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="prog"></div>
+
+
+<section class="slide cover nofoot" data-title="Portada">
+ <div class="pbadge">MODO PRÁCTICA</div>
+ <div class="cv-band">
+  <div class="cv-k">Presenta:</div>
+  <div class="cv-v">Alan Javier<br>Quispe Paucara</div>
+  <div class="cv-k">Docente:</div>
+  <div class="cv-v" style="font-size:32px">Ing. Gustavo Michell</div>
+  <div class="cv-k">Fecha:</div>
+  <div class="cv-d">La Paz, diciembre de 2026</div>
+  <div class="cv-sig">byquid</div>
+ </div>
+ <div class="cv-main">
+  <figure class="cv-img" style="background:#fff"><canvas data-fig="legAnim" style="width:100%;height:100%" aria-label="Pata de seis barras en movimiento con la trayectoria del pie"></canvas><figcaption>Pata de seis barras de un robot cuadrúpedo (diseño propio basado en Encinas, Nina y Panigrahi, 2026)</figcaption></figure>
+  <div class="cv-tt">MECANISMOS</div>
+  <div class="cv-sub">Defensa de tema: <b>Análisis de velocidad</b></div>
+  <div class="cv-sub2">Velocidades de un mecanismo de seis barras: pata de un robot cuadrúpedo</div>
+  <div class="cv-inst">Universidad Mayor de San Andrés · Facultad de Ingeniería<br>Ingeniería Mecánica · Ingeniería Mecatrónica</div>
+  <div class="cv-code">MEC-235</div>
+ </div>
+ <aside class="nota">
+  <p class="say">Buenos días. Mi tema es el <b>análisis de velocidad</b> de un mecanismo de seis barras: la pata de un robot cuadrúpedo que camina con un solo motor por pata.</p>
+  <p>Duración sugerida: 30 s. Entrega el problema resuelto impreso al tribunal <b>antes</b> de empezar.</p>
+ </aside>
+</section>
+
+<section class="slide" data-title="Objetivos de aprendizaje" data-sec="Objetivos">
+ <header class="h"><div class="tag">Objetivos de aprendizaje</div><h2>Al terminar, el estudiante podrá:</h2></header>
+ <div class="body stack" style="gap:30px">
+  <div class="cards">
+   <div class="card"><div class="v">Dibujar</div><p>la pata a escala con regla, compás y transportador, eslabón por eslabón.</p></div>
+   <div class="card"><div class="v">Hallar</div><p><m>\omega_3</m>, <m>\omega_4</m>, <m>\omega_5</m>, <m>\omega_6</m> y la velocidad del pie <m>V_M</m> con el polígono de velocidades.</p></div>
+   <div class="card"><div class="v">Comprobar</div><p>con centros instantáneos (Kennedy) y con el método analítico.</p></div>
+  </div>
+  <div class="info"><p><b>Pregunta guía:</b> si el motor gira a 60 rpm, ¿con qué velocidad se mueve la punta del pie?</p></div>
+ </div>
+ <aside class="nota">
+  <p class="say">Hoy vamos a dibujar la pata, hallar sus velocidades con el polígono y comprobarlas con otros dos métodos.</p>
+  <p>La pregunta guía se responde al final: <b>V<sub>M</sub> = 51.6 mm/s</b>.</p>
+ </aside>
+</section>
+
+<section class="slide" data-title="Ruta de la clase" data-sec="Ruta">
+ <header class="h"><div class="tag">Ruta de la clase</div><h2>De la pata real a la velocidad del pie</h2></header>
+ <div class="body stack" style="gap:24px">
+  <div class="route">
+   <div><span class="k">1</span><b>El caso</b><span class="d">Pata de seis barras = dos cuatro barras en serie</span></div>
+   <div><span class="k">2</span><b>Construcción</b><span class="d">Eslabones y dibujo a escala</span></div>
+   <div><span class="k">3</span><b>Conceptos</b><span class="d">Velocidad relativa e imagen de velocidad</span></div>
+   <div><span class="k">4</span><b>Método gráfico</b><span class="d">Polígono y centros instantáneos</span></div>
+   <div><span class="k">5</span><b>Comprobación</b><span class="d">Analítico y simulación</span></div>
+  </div>
+  <div class="fig" style="flex:1"><canvas data-fig="legAnim" aria-label="Pata en movimiento con la velocidad del pie"></canvas></div>
+ </div>
+ <aside class="nota">
+  <p class="say">Primero el caso, luego construimos la pata, vemos los conceptos, la resolvemos gráficamente y al final la comprobamos.</p>
+  <p>Señala la animación: la flecha negra es la velocidad del pie y siempre es tangente a la curva punteada.</p>
+ </aside>
+</section>
+
+<section class="slide" data-title="El caso: pata de cuadrúpedo" data-sec="1 · El caso">
+ <header class="h"><div class="tag">1 · El caso</div><h2>La pata es un seis barras: dos cuatro barras en serie</h2></header>
+ <div class="body cols" style="grid-template-columns:1.1fr 1fr">
+  <div class="fig"><canvas data-fig="legAnim" aria-label="Pata de seis barras con trayectoria del pie"></canvas></div>
+  <div class="stack" style="gap:18px">
+   <div class="chips">
+    <span class="chip big"><b>1</b> motor por pata</span>
+    <span class="chip big">Eslabón <b>D</b> = manivela</span>
+    <span class="chip big"><b>6</b> eslabones · <b>7</b> pares</span>
+    <span class="chip big">Watt II</span>
+   </div>
+   <div class="hoja" style="font-size:22px;line-height:1.75">
+    <div class="st" style="margin-top:0">Lo que dice el paper</div>
+    D = 8 → 13 mm &nbsp;⟹&nbsp; altura del paso 17.9 → 69.4 mm<br>
+    <span class="small">Encinas, Nina y Panigrahi (2026), Tabla I</span>
+   </div>
+   <div class="info"><p style="font-size:21px">Nuestro diseño: <b>D = 10 mm</b>, medidas enteras; el pie sube <b>61.9 mm</b>.</p></div>
+  </div>
+ </div>
+ <aside class="nota">
+  <p class="say">La pata de este cuadrúpedo es un mecanismo de seis barras. Se puede ver como dos cuatro barras en serie: el primero lo mueve el motor y el segundo mueve el pie.</p>
+  <p>En el paper, cambiar la longitud del eslabón D de 8 a 13 mm cambia la altura del paso de 17.9 a 69.4 mm. Aquí tomamos D = 10 mm.</p>
+  <div class="q">¿Las medidas son las del paper? No: el paper no las publica. Son un diseño propio con medidas enteras que respeta el rango de D y da un paso de 61.9 mm, dentro del rango del paper.</div>
+ </aside>
+</section>
+
+<section class="slide" data-title="Eslabones y su función" data-sec="2 · Construcción" data-steps="7">
+ <header class="h"><div class="tag">2 · Construcción</div><h2>Qué función cumple cada eslabón</h2></header>
+ <div class="body cols" style="grid-template-columns:1.2fr 1fr">
+  <div class="fig"><canvas data-fig="roles" aria-label="Pata con sus seis eslabones señalados"></canvas></div>
+  <div class="roles">
+   <div class="role" data-s="1"><span class="n" style="background:#2e5d9f">1</span><b>Bancada · <m>O_2O_4=20</m></b><span>Fija: el cuerpo del robot.</span></div>
+   <div class="role" data-s="2"><span class="n" style="background:#c0392b">2</span><b>Manivela D · <m>a=10</m></b><span><b>Elemento motriz:</b> gira 360° con el motor.</span></div>
+   <div class="role" data-s="3"><span class="n" style="background:#1e8449">3</span><b>Acoplador ABC</b><span>Ternario: lleva el movimiento a <m>B</m> y a <m>C</m>.</span></div>
+   <div class="role" data-s="4"><span class="n" style="background:#7d3c98">4</span><b>Balancín O₄BL</b><span>Ternario: oscila y lleva el muslo hasta <m>L</m>.</span></div>
+   <div class="role" data-s="5"><span class="n" style="background:#e67e22">5</span><b>Biela CN · 54</b><span>Empuja el pie desde el acoplador.</span></div>
+   <div class="role" data-s="6"><span class="n" style="background:#1a6a9a">6</span><b>Pie LNM</b><span><b>Salida:</b> la punta <m>M</m> dibuja el paso.</span></div>
+   <div class="ok" data-s="7"><p style="font-size:19px">Grübler: <m>3(6-1)-2(7)=1</m> GDL · Grashof lazo 1: <m>10+20=30\lt18+17=35</m> ✓</p></div>
+  </div>
+ </div>
+ <aside class="nota">
+  <p class="say">Seis eslabones, cada uno con su función.</p>
+  <ol>
+   <li><b>Bancada:</b> el cuerpo del robot, fijo.</li>
+   <li><b>Manivela (eslabón D):</b> el <b>elemento motriz</b>. Su velocidad es dato.</li>
+   <li><b>Acoplador ABC:</b> triangular, tiene tres pasadores.</li>
+   <li><b>Balancín O₄BL:</b> triangular, oscila alrededor de O₄.</li>
+   <li><b>Biela CN:</b> une el acoplador con el pie.</li>
+   <li><b>Pie LNM:</b> la salida; la punta M toca el suelo.</li>
+  </ol>
+  <div class="bd">Grübler: M = 3(n−1) − 2j = 3(5) − 2(7) = 1<br>Lazo 1 (O₂ABO₄): s + l = 10 + 20 = 30 &lt; p + q = 18 + 17 = 35 → la manivela gira completa</div>
+ </aside>
+</section>
+
+<section class="slide" data-title="Problema: enunciado" data-sec="2 · Construcción">
+ <header class="h"><div class="tag">Problema</div><h2>Velocidades de la pata en <m>\theta_2=60^\circ</m></h2></header>
+ <div class="body cols" style="grid-template-columns:1fr 1.1fr">
+  <div class="stack enun" style="gap:12px">
+   <div class="hoja" style="font-size:21px;line-height:1.75">
+    <div class="st" style="margin-top:0">Datos (mm)</div>
+    <m>a=10</m> · <m>d=20</m> · <m>AB=18</m> · <m>BC=28</m> · <m>AC=43</m><br>
+    <m>O_4B=17</m> · <m>O_4L=48</m> · <m>BL=64</m> · <m>CN=54</m><br>
+    <m>LN=24</m> · <m>LM=59</m> · <m>NM=68</m> · 60 rpm ↺
+   </div>
+   <div class="hoja" style="font-size:21px;line-height:1.6">
+    <div class="st" style="margin-top:0">Hallar</div>
+    a) Dibujo a escala: <m>\theta_3</m>, <m>\theta_4</m><br>
+    b) <m>\mathbf{V}_A</m>, <m>\mathbf{V}_B</m>, <m>\mathbf{V}_C</m>, <m>\mathbf{V}_L</m> (lazo 1)<br>
+    c) <m>\mathbf{V}_N</m>, <m>\omega_5</m>, <m>\omega_6</m> (lazo 2)<br>
+    d) <m>\mathbf{V}_M</m>: velocidad del pie<br>
+    e) Comprobar con <m>I_{13}</m>, <m>I_{24}</m> y analítico
+   </div>
+   <div class="res"><p style="font-size:22px"><m>\omega_2=\frac{2\pi(60)}{60}=6.283</m> rad/s ↺</p></div>
+  </div>
+  <div class="fig"><canvas data-fig="enun" aria-label="Esquema de la pata con sus medidas"></canvas></div>
+ </div>
+ <aside class="nota">
+  <p class="say">Con estas medidas y el motor a 60 rpm, hallar las velocidades de la pata en θ<sub>2</sub> = 60°.</p>
+  <div class="bd">ω2 = 2π(60)/60 = 6.283 rad/s ↺</div>
+  <div class="q">¿Por qué 60°? Ahí todos los lados del polígono salen de buen tamaño (de 1.6 a 8.3 cuadros). A 90° V<sub>BA</sub> y V<sub>NL</sub> casi valen cero y el polígono no se puede leer.</div>
+ </aside>
+</section>
+
+<section class="slide" data-title="a) Dibujo a escala" data-sec="2 · Construcción" data-steps="8">
+ <header class="h"><div class="tag">2 · Construcción · a)</div><h2>Dibujo a escala: dos triángulos por compás en cada paso</h2></header>
+ <div class="body cols" style="grid-template-columns:1.5fr 1fr">
+  <div class="fig"><canvas data-fig="escala" aria-label="Construcción a escala de la pata paso a paso"></canvas></div>
+  <div class="hoja stack" style="gap:2px">
+   <div class="small">1 cuadro = 5 mm</div>
+   <div class="stp" data-s="1"><i>1</i><span>Regla: bancada <m>O_2O_4=20</m></span></div>
+   <div class="stp" data-s="2"><i>2</i><span>Transportador 60° · manivela <m>a=10</m> → <m>A</m></span></div>
+   <div class="stp" data-s="3"><i>3</i><span>Compás <m>A</m>:18 y <m>O_4</m>:17 → <m>B</m></span></div>
+   <div class="stp" data-s="4"><i>4</i><span>Compás <m>A</m>:43 y <m>B</m>:28 → <m>C</m></span></div>
+   <div class="stp" data-s="5"><i>5</i><span>Compás <m>O_4</m>:48 y <m>B</m>:64 → <m>L</m></span></div>
+   <div class="stp" data-s="6"><i>6</i><span>Compás <m>C</m>:54 y <m>L</m>:24 → <m>N</m></span></div>
+   <div class="stp" data-s="7"><i>7</i><span>Compás <m>L</m>:59 y <m>N</m>:68 → <m>M</m></span></div>
+   <div class="stp r" data-s="8"><i>8</i><span>Transportador: <m>\theta_3\approx27.5^\circ</m>, <m>\theta_4\approx86.7^\circ</m></span></div>
+  </div>
+ </div>
+ <aside class="nota">
+  <p class="say">Cada punto nuevo sale del corte de dos arcos, siempre desde dos puntos que ya tengo.</p>
+  <ol>
+   <li>Regla: la bancada, 20 mm.</li>
+   <li>Transportador en O<sub>2</sub>, 60°, y mido la manivela: 10 mm → A.</li>
+   <li>Arco de 18 desde A y de 17 desde O<sub>4</sub>: B (el de arriba).</li>
+   <li>Arco de 43 desde A y de 28 desde B: C, a la derecha.</li>
+   <li>Arco de 48 desde O<sub>4</sub> y de 64 desde B: L, abajo.</li>
+   <li>Arco de 54 desde C y de 24 desde L: N.</li>
+   <li>Arco de 59 desde L y de 68 desde N: M, la punta del pie.</li>
+   <li>Mido θ<sub>3</sub> ≈ 27.5° y θ<sub>4</sub> ≈ 86.7°.</li>
+  </ol>
+  <div class="bd">En la pizarra usa escala 2:1 (1 mm → 2 mm) o 1 mm → 0.5 cm: la pata mide unos 12 cm de alto en papel 1:1.</div>
+  <div class="q">¿Cómo sabe qué corte elegir? Cada par de arcos se corta en dos puntos: tomo el que corresponde a la forma de la pata (B arriba, C a la derecha, L y N abajo, M adelante y abajo).</div>
+ </aside>
+</section>
+
+<section class="slide" data-title="Concepto: imagen de velocidad" data-sec="3 · Conceptos">
+ <header class="h"><div class="tag">3 · Conceptos</div><h2>Velocidad relativa e imagen de velocidad</h2></header>
+ <div class="body cols c46">
+  <div class="stack" style="gap:18px">
+   <div class="eqs">
+    <div class="eq"><m>\mathbf{V}_B=\mathbf{V}_A+\mathbf{V}_{BA},\quad V_{BA}=\omega_3\,AB\perp AB</m></div>
+    <div class="eq"><m>\mathbf{V}_C=\mathbf{V}_A+\mathbf{V}_{CA},\quad V_{CA}=\omega_3\,AC\perp AC</m></div>
+   </div>
+   <div class="info"><p style="font-size:21px">En un eslabón rígido, el triángulo de velocidades <b>abc</b> es semejante a <b>ABC</b>, escalado por <m>\omega_3</m> y girado 90°.</p></div>
+   <div class="res"><p style="font-size:21px">Así salen <m>\mathbf{V}_C</m> y <m>\mathbf{V}_L</m> sin nuevas incógnitas.</p></div>
+  </div>
+  <div class="fig"><canvas data-fig="imagen" aria-label="Acoplador ABC y su imagen de velocidad abc"></canvas></div>
+ </div>
+ <aside class="nota">
+  <p class="say">Todo punto de un eslabón que gira tiene velocidad ω·r perpendicular al radio. Si el eslabón tiene tres puntos, sus velocidades forman un triángulo igual al eslabón, pero girado 90° y escalado por ω.</p>
+  <p>Eso es la <b>imagen de velocidad</b>: con a y b ya ubicados, c queda en el corte de la perpendicular a AC por a y la perpendicular a BC por b.</p>
+  <div class="bd">V<sub>A</sub> = aω<sub>2</sub> = 10 × 6.283 = 62.83 mm/s ⊥ O<sub>2</sub>A</div>
+ </aside>
+</section>
+
+<section class="slide" data-title="Concepto: dos lazos" data-sec="3 · Conceptos">
+ <header class="h"><div class="tag">3 · Conceptos</div><h2>Dos lazos, dos ecuaciones vectoriales</h2></header>
+ <div class="body stack" style="gap:20px">
+  <table class="tb lg">
+   <tr><th style="text-align:left">Lazo</th><th>Ecuación</th><th>Conozco</th><th>Incógnitas</th></tr>
+   <tr><td style="text-align:left"><b>1</b> · O₂ABO₄</td><td><m>\mathbf{V}_B=\mathbf{V}_A+\mathbf{V}_{BA}</m></td><td><m>V_A</m> completo</td><td class="bad"><m>|V_{BA}|</m>, <m>|V_B|</m></td></tr>
+   <tr><td style="text-align:left">imagen</td><td><m>\mathbf{V}_C</m>, <m>\mathbf{V}_L=\omega_4\,O_4L</m></td><td><m>\omega_3</m>, <m>\omega_4</m></td><td class="good">ninguna</td></tr>
+   <tr><td style="text-align:left"><b>2</b> · C N L</td><td><m>\mathbf{V}_C+\mathbf{V}_{NC}=\mathbf{V}_L+\mathbf{V}_{NL}</m></td><td><m>V_C</m>, <m>V_L</m></td><td class="bad"><m>|V_{NC}|</m>, <m>|V_{NL}|</m></td></tr>
+   <tr><td style="text-align:left">pie</td><td><m>\mathbf{V}_M=\mathbf{V}_L+\mathbf{V}_{ML}</m></td><td><m>\omega_6</m></td><td class="good">ninguna</td></tr>
+  </table>
+  <div class="info"><p style="font-size:21px">Cada lazo tiene dos incógnitas (dos módulos): se cierra con regla y escuadra.</p></div>
+ </div>
+ <aside class="nota">
+  <p class="say">La pata se resuelve en orden. Primero el lazo 1, que es un cuatro barras normal. Con ω<sub>3</sub> y ω<sub>4</sub> saco las velocidades de C y de L. Después el lazo 2: N pertenece a la biela y al pie. Al final, el pie.</p>
+  <div class="bd">Lazo 1 → ω3, ω4 → V_C, V_L → lazo 2 → ω5, ω6 → V_M</div>
+ </aside>
+</section>
+
+<section class="slide" data-title="b) c) d) Polígono de velocidades" data-sec="4 · Método gráfico" data-steps="8">
+ <header class="h"><div class="tag">4 · Método gráfico · b), c) y d)</div><h2>Polígono de velocidades de toda la pata</h2></header>
+ <div class="body cols" style="grid-template-columns:1.9fr 1fr">
+  <div class="fig"><canvas data-fig="poly" aria-label="Polígono de velocidades de los dos lazos paso a paso"></canvas></div>
+  <div class="hoja stack" style="gap:1px;font-size:17px">
+   <div class="small">1 cuadro = 20 mm/s</div>
+   <div class="stp" data-s="1"><i>1</i><span><m>oa=V_A=62.8\perp O_2A</m> (3.14 c)</span></div>
+   <div class="stp" data-s="2"><i>2</i><span><m>\perp AB</m> por <m>a</m>, <m>\perp O_4B</m> por <m>o</m> → <m>b</m></span></div>
+   <div class="stp r" data-s="3"><i>3</i><span><m>\omega_3=\frac{32.9}{18}=1.83</m> ↻ · <m>\omega_4=\frac{39.3}{17}=2.31</m> ↺</span></div>
+   <div class="stp" data-s="4"><i>4</i><span>Imagen: <m>c</m> con <m>\perp AC</m> y <m>\perp BC</m> · <m>V_C=70.7</m></span></div>
+   <div class="stp" data-s="5"><i>5</i><span><m>ol\perp O_4L</m>, <m>V_L=2.31(48)=110.9</m></span></div>
+   <div class="stp" data-s="6"><i>6</i><span><m>\perp CN</m> por <m>c</m>, <m>\perp LN</m> por <m>l</m> → <m>n</m> · <m>V_N=109.3</m></span></div>
+   <div class="stp" data-s="7"><i>7</i><span>Imagen del pie: <m>m</m> · <m>V_M=51.6</m> mm/s</span></div>
+   <div class="stp r" data-s="8"><i>8</i><span><m>\omega_5=\frac{165.6}{54}=3.07</m> ↺ · <m>\omega_6=\frac{47.7}{24}=1.99</m> ↻</span></div>
+  </div>
+ </div>
+ <aside class="nota">
+  <p class="say">Todo el polígono sale de un solo polo <b>o</b>. Cada letra minúscula es la punta de la velocidad de su punto.</p>
+  <ol>
+   <li>oa = V<sub>A</sub> = 62.8 mm/s, perpendicular a la manivela (3.14 cuadros).</li>
+   <li>Por a, perpendicular a AB; por o, perpendicular a O<sub>4</sub>B: se cortan en b. Mido ab = 32.9 y ob = 39.3 mm/s.</li>
+   <li>ω<sub>3</sub> = ab/AB = 1.83 rad/s horario; ω<sub>4</sub> = ob/O<sub>4</sub>B = 2.31 rad/s antihorario.</li>
+   <li>Imagen del acoplador: c en el corte de ⊥AC por a y ⊥BC por b. oc = 70.7 mm/s.</li>
+   <li>L gira con el balancín: ol = ω<sub>4</sub>·48 = 110.9 mm/s, perpendicular a O<sub>4</sub>L.</li>
+   <li>Lazo 2: por c, perpendicular a CN; por l, perpendicular a LN: se cortan en n. on = 109.3 mm/s.</li>
+   <li>Imagen del pie: m en el corte de ⊥LM por l y ⊥NM por n. om = V<sub>M</sub> = 51.6 mm/s.</li>
+   <li>ω<sub>5</sub> = cn/CN = 165.6/54 = 3.07 ↺; ω<sub>6</sub> = ln/LN = 47.7/24 = 1.99 ↻.</li>
+  </ol>
+  <div class="q">¿Cómo sabe el sentido? Miro hacia dónde empuja la flecha relativa: ab empuja B girando AB en sentido horario; ob hace girar O<sub>4</sub>B en sentido antihorario.</div>
+ </aside>
+</section>
+
+<section class="slide" data-title="d) Velocidad del pie" data-sec="4 · Método gráfico">
+ <header class="h"><div class="tag">4 · Método gráfico · d)</div><h2>La velocidad del pie es tangente a su trayectoria</h2></header>
+ <div class="body cols" style="grid-template-columns:1.6fr 1fr">
+  <div class="fig"><canvas data-fig="pie" aria-label="Pata con la velocidad del pie tangente a la curva"></canvas></div>
+  <div class="stack" style="gap:16px">
+   <div class="eq" style="font-size:24px"><m>\mathbf{V}_M=\mathbf{V}_L+\omega_6\times\mathbf{r}_{ML}</m></div>
+   <div class="res"><p style="font-size:24px"><m>V_M=51.6</m> mm/s · <m>\angle103.5^\circ</m></p></div>
+   <div class="info"><p style="font-size:19px">El paso sube <b>61.9 mm</b> en una vuelta de la manivela.</p></div>
+   <button class="btn" onclick="PIE.play=!PIE.play;this.textContent=PIE.play?'Detener':'Mover la pata'">Mover la pata</button>
+  </div>
+ </div>
+ <aside class="nota">
+  <p class="say">La punta del pie dibuja la curva cerrada del paso. Su velocidad siempre es tangente a esa curva: en θ<sub>2</sub> = 60° vale 51.6 mm/s, casi vertical hacia arriba (103.5°): el pie se está levantando.</p>
+  <p>Pulsa <b>Mover la pata</b> para que vean cómo cambia.</p>
+ </aside>
+</section>
+
+<section class="slide" data-title="e) Centros instantáneos" data-sec="4 · Método gráfico" data-steps="7">
+ <header class="h"><div class="tag">4 · Método gráfico · e)</div><h2>Centros instantáneos del lazo 1</h2></header>
+ <div class="body cols" style="grid-template-columns:1.5fr 1fr">
+  <div class="fig"><canvas data-fig="ci" aria-label="Centros instantáneos del primer cuatro barras"></canvas></div>
+  <div class="stack" style="gap:12px">
+   <div class="info"><p style="font-size:20px">Pata: <m>C=\frac{6(5)}{2}=15</m> centros. Para comprobar basta el lazo 1: <m>C=\frac{4(3)}{2}=6</m>.</p></div>
+   <div class="hoja" style="font-size:19px;line-height:1.7">1,2 · 1,3 · 1,4 · 2,3 · 2,4 · 3,4 → se tachan al ubicarlos</div>
+   <div class="res" data-s="7"><p style="font-size:20px"><m>\omega_4=\omega_2\frac{\overline{I_{24}I_{12}}}{\overline{I_{24}I_{14}}}=6.283\frac{11.63}{31.63}=2.311</m> ↺</p></div>
+   <div class="res" data-s="7"><p style="font-size:20px"><m>\omega_3=\frac{V_A}{\overline{I_{13}A}}=\frac{62.83}{34.37}=1.828</m> ↻</p></div>
+  </div>
+ </div>
+ <aside class="nota">
+  <p class="say">La pata completa tiene 15 centros, pero para comprobar ω<sub>3</sub> y ω<sub>4</sub> me basta el primer cuatro barras: 6 centros. Los listo y los tacho.</p>
+  <ol>
+   <li>I<sub>12</sub> en O<sub>2</sub>.</li><li>I<sub>23</sub> en A.</li><li>I<sub>34</sub> en B.</li><li>I<sub>14</sub> en O<sub>4</sub>.</li>
+   <li>Kennedy: I<sub>13</sub> = corte de O<sub>2</sub>A y O<sub>4</sub>B prolongadas: (22.19; 38.43).</li>
+   <li>Kennedy: I<sub>24</sub> = corte de la bancada con AB prolongada: x = −11.63 mm.</li>
+   <li>I<sub>24</sub> cae fuera de O<sub>2</sub>O<sub>4</sub>: ω<sub>4</sub> gira igual que ω<sub>2</sub>.</li>
+  </ol>
+  <div class="bd">ω4 = 6.283 · 11.63/31.63 = 2.311 ↺ · ω3 = 62.83/34.37 = 1.828 ↻</div>
+ </aside>
+</section>
+
+<section class="slide" data-title="Analítico: posición" data-sec="5 · Comprobación">
+ <header class="h"><div class="tag">5 · Comprobación · Método analítico</div><h2>Posición del lazo 1 (Norton) y del resto</h2></header>
+ <div class="body cols" style="grid-template-columns:1fr 1fr">
+  <div class="stack" style="gap:14px">
+   <div class="eq" style="font-size:25px"><m>\theta_4=2\arctg\left(\frac{-B\pm\sqrt{B^2-4AC}}{2A}\right)</m></div>
+   <div class="eq" style="font-size:25px"><m>\theta_3=2\arctg\left(\frac{-E\pm\sqrt{E^2-4DF}}{2D}\right)</m></div>
+   <div class="hoja" style="font-size:20px;line-height:1.9">
+    <m>K_1=2</m> · <m>K_2=1.1765</m> · <m>K_3=1.3676</m> · <m>K_4=1.1111</m> · <m>K_5=-1.4861</m><br>
+    <m>A=-0.7206</m> · <m>B=-1.7321</m> · <m>C=2.2794</m><br>
+    <m>D=-2.4306</m> · <m>E=-1.7321</m> · <m>F=0.5694</m>
+   </div>
+  </div>
+  <div class="stack" style="gap:14px">
+   <div class="hoja" style="font-size:21px;line-height:2.0">
+    <m>\theta_4=2\arctg\left(\frac{1.7321-3.0936}{-1.4412}\right)=86.74^\circ</m><br>
+    <m>\theta_3=2\arctg\left(\frac{1.7321-2.9217}{-4.8611}\right)=27.50^\circ</m>
+   </div>
+   <div class="hoja" style="font-size:19px;line-height:1.7">
+    <div class="st" style="margin-top:0">Coordenadas (mm)</div>
+    A (5.00; 8.66) · B (20.97; 16.97) · C (47.99; 9.64)<br>
+    L (36.16; −45.20) · N (60.06; −42.99) · M (29.71; −103.84)<br>
+    θ₅ = −77.08° · θ₆ = 5.27°
+   </div>
+  </div>
+ </div>
+ <aside class="nota">
+  <p class="say">El lazo 1 es un cuatro barras con a = 10, b = 18, c = 17 y d = 20: uso las ecuaciones de Norton del libro. El signo − da la posición de la pata.</p>
+  <p>C, L, N y M salen por triángulos (los mismos cortes de compás), con coordenadas.</p>
+  <div class="q">¿Por qué el signo −? Es el corte de arcos que deja B arriba, como en el dibujo (θ<sub>4</sub> = 86.74°).</div>
+ </aside>
+</section>
+
+<section class="slide" data-title="Analítico: velocidades" data-sec="5 · Comprobación">
+ <header class="h"><div class="tag">5 · Comprobación · Método analítico</div><h2>Velocidades angulares de los dos lazos</h2></header>
+ <div class="body stack" style="gap:14px">
+  <div class="eq" style="font-size:24px;align-self:flex-start"><m>\omega_3=\frac{a\,\omega_2}{b}\,\frac{\sin(\theta_4-\theta_2)}{\sin(\theta_3-\theta_4)}=3.4907\frac{\sin26.74^\circ}{\sin(-59.24^\circ)}=-1.828</m> ↻</div>
+  <div class="eq" style="font-size:24px;align-self:flex-start"><m>\omega_4=\frac{a\,\omega_2}{c}\,\frac{\sin(\theta_2-\theta_3)}{\sin(\theta_4-\theta_3)}=3.6960\frac{\sin32.50^\circ}{\sin59.24^\circ}=2.311</m> ↺</div>
+  <div class="hoja" style="font-size:21px;line-height:2.0">
+   Lazo 2: <m>\Delta\mathbf{V}=\mathbf{V}_L-\mathbf{V}_C=157.062+j\,84.512</m><br>
+   <m>\omega_5=\frac{\Delta\mathbf{V}\cdot\mathbf{e}_6}{CN\sin(\theta_6-\theta_5)}=\frac{164.161}{54(0.9911)}=3.067</m> ↺ &nbsp;
+   <m>\omega_6=\frac{\Delta\mathbf{V}\cdot\mathbf{e}_5}{LN\sin(\theta_6-\theta_5)}=\frac{-47.261}{24(0.9911)}=-1.987</m> ↻
+  </div>
+  <div class="ok"><p style="font-size:20px"><m>\mathbf{V}_M=\mathbf{V}_L+\omega_6\times\mathbf{r}_{ML}=-12.082+j\,50.169=51.603\angle103.54^\circ</m> mm/s</p></div>
+ </div>
+ <aside class="nota">
+  <p class="say">Para el lazo 1 uso las fórmulas de Norton. Para el lazo 2 escribo V<sub>C</sub> + ω<sub>5</sub>×CN = V<sub>L</sub> + ω<sub>6</sub>×LN y multiplico escalarmente por e<sub>6</sub> y por e<sub>5</sub>: cada producto elimina una incógnita.</p>
+  <div class="bd">e5 = dirección de CN (−77.08°), e6 = dirección de LN (5.27°)<br>sin(θ6 − θ5) = sin 82.35° = 0.9911</div>
+ </aside>
+</section>
+
+<section class="slide" data-title="Comparación de métodos" data-sec="5 · Comprobación">
+ <header class="h"><div class="tag">5 · Comprobación</div><h2>Tres métodos, un mismo resultado</h2></header>
+ <div class="body stack" style="gap:24px">
+  <table class="tb xl">
+   <tr><th style="text-align:left">Método</th><th><m>\omega_3</m></th><th><m>\omega_4</m></th><th><m>\omega_5</m></th><th><m>\omega_6</m></th><th><m>V_M</m> (mm/s)</th></tr>
+   <tr><td style="text-align:left">Polígono</td><td>1.83 ↻</td><td>2.31 ↺</td><td>3.07 ↺</td><td>1.99 ↻</td><td>51.6</td></tr>
+   <tr><td style="text-align:left">Centros instantáneos</td><td>1.828 ↻</td><td>2.311 ↺</td><td>—</td><td>—</td><td>—</td></tr>
+   <tr class="hl"><td style="text-align:left">Analítico</td><td>−1.828</td><td>2.311</td><td>3.067</td><td>−1.987</td><td>51.603</td></tr>
+  </table>
+  <div class="strip">
+   <div class="ok"><p style="font-size:22px">Signo − = horario · + = antihorario.</p></div>
+   <div class="info"><p style="font-size:22px">Respuesta: el pie se mueve a <b>51.6 mm/s</b>.</p></div>
+  </div>
+ </div>
+ <aside class="nota">
+  <p class="say">Los tres métodos coinciden. Respondo la pregunta guía: con el motor a 60 rpm, la punta del pie se mueve a 51.6 mm/s en este instante.</p>
+ </aside>
+</section>
+
+<section class="slide" data-title="Simulación" data-sec="5 · Comprobación">
+ <header class="h"><div class="tag">5 · Comprobación · Simulación</div><h2>Estudio de movimiento de la pata</h2></header>
+ <div class="body stack" style="gap:10px">
+  <div class="prbar"><button class="btn" onclick="SIM.play=!SIM.play;this.textContent=SIM.play?'⏸ Pausa':'▶ Reproducir'">▶ Reproducir</button><button class="btn" onclick="SIM.play=false;SIM.t=60">Instante del problema (60°)</button><input type="range" min="0" max="359" value="60" style="flex:1" oninput="SIM.play=false;SIM.t=+this.value"></div>
+  <div class="fig" style="flex:1"><canvas data-fig="sim" aria-label="Simulación de la pata con gráficas de velocidad angular"></canvas></div>
+ </div>
+ <aside class="nota">
+  <p class="say">Esto hace lo que haría SolidWorks: mueve la pata y grafica las velocidades angulares en toda la vuelta.</p>
+  <ul><li>Pulsa <b>Instante del problema</b>: ω<sub>3</sub> = −1.828, ω<sub>4</sub> = 2.311, ω<sub>5</sub> = 3.067, ω<sub>6</sub> = −1.987.</li><li>Mueve la barra para ir a otro ángulo.</li></ul>
+ </aside>
+</section>
+
+<section class="slide" data-title="Síntesis y evaluación" data-sec="Síntesis">
+ <header class="h"><div class="tag">Síntesis y evaluación</div><h2>Tres ideas para llevarse</h2></header>
+ <div class="body stack" style="gap:24px">
+  <div class="cards">
+   <div class="card"><div class="v">1</div><p>Un seis barras Watt II se resuelve como <b>dos cuatro barras en serie</b>.</p></div>
+   <div class="card"><div class="v">2</div><p>En un eslabón ternario, la <b>imagen de velocidad</b> da el tercer punto sin incógnitas.</p></div>
+   <div class="card"><div class="v">3</div><p>Polígono, centros y analítico: <b><m>V_M=51.6</m> mm/s</b>.</p></div>
+  </div>
+  <details><summary>Pregunta: si el motor gira al doble (120 rpm), ¿cuánto vale <m>V_M</m> en el mismo instante?</summary><p>El doble: 103.2 mm/s. En un mecanismo de 1 GDL todas las velocidades son proporcionales a <m>\omega_2</m>.</p></details>
+ </div>
+ <aside class="nota">
+  <p class="say">Tres ideas: la pata son dos cuatro barras en serie; la imagen de velocidad da los puntos extra; y los tres métodos dan 51.6 mm/s para el pie.</p>
+  <p>Haz la pregunta y espera la respuesta antes de abrirla.</p>
+ </aside>
+</section>
+
+<section class="slide" data-title="Bibliografía" data-sec="Bibliografía">
+ <header class="h"><div class="tag">Bibliografía</div><h2>Referencias (APA 7.ª ed.)</h2></header>
+ <div class="body ref">
+  <p>Encinas Mercado, I. R., Nina Mamani, H. N., y Panigrahi, S. K. (2026). <i>Monocular terrain preview for predictive control of a variable-link quadruped: Geometry, metrics, and uncertainty</i> (Paper IM169). ICIMA 2026.</p>
+  <p>Myszka, D. H. (2012). <i>Máquinas y mecanismos</i> (4.ª ed.). Pearson Educación.</p>
+  <p>Norton, R. L. (2013). <i>Diseño de maquinaria: Síntesis y análisis de máquinas y mecanismos</i> (5.ª ed.). McGraw-Hill.</p>
+  <p>Quispe Paucara, A. J. (2026). <i>Mecanismos: Solucionario de exámenes 2020–2026</i> (MEC-235). Universidad Mayor de San Andrés.</p>
+ </div>
+ <aside class="nota"><p class="say">Las fórmulas son de Norton. El caso viene del paper del cuadrúpedo; las medidas son un diseño propio.</p></aside>
+</section>
+
+<section class="slide" data-title="Anexo: preguntas del tribunal" data-sec="Anexo">
+ <header class="h"><div class="tag">Anexo</div><h2>Preguntas que puede hacer el tribunal</h2></header>
+ <div class="body qa">
+  <details><summary>¿Qué tipo de seis barras es?</summary><p>Watt II: los dos eslabones ternarios (acoplador y balancín) comparten el pasador <m>B</m>; equivale a dos cuatro barras en serie.</p></details>
+  <details><summary>¿Cuántos grados de libertad tiene?</summary><p>Grübler: <m>3(6-1)-2(7)=1</m>. Un solo motor la mueve.</p></details>
+  <details><summary>¿De dónde salen las medidas?</summary><p>Son un diseño propio con medidas enteras: respeta D entre 8 y 13 mm y da un paso de 61.9 mm, dentro del rango del paper (17.9 a 69.4 mm).</p></details>
+  <details><summary>¿Por qué <m>\theta_2=60^\circ</m>?</summary><p>Todos los lados del polígono miden entre 1.6 y 8.3 cuadros. A 90° <m>V_{BA}</m> y <m>V_{NL}</m> casi se anulan.</p></details>
+  <details><summary>¿Qué es la imagen de velocidad?</summary><p>El triángulo <m>abc</m> del polígono es semejante al eslabón <m>ABC</m>, escalado por <m>\omega_3</m> y girado 90°.</p></details>
+  <details><summary>¿Cuántos centros instantáneos tiene la pata?</summary><p><m>C=6(5)/2=15</m>. Para comprobar <m>\omega_3</m> y <m>\omega_4</m> basta el lazo 1 (6 centros).</p></details>
+  <details><summary>¿Qué pasa si D cambia a 13 mm?</summary><p>Cambia la posición de todos los puntos y la trayectoria del pie: el paso sube más. Hay que repetir el análisis con a = 13.</p></details>
+  <details><summary>¿Por qué <m>V_M</m> es tangente a la curva del pie?</summary><p>La velocidad de un punto siempre es tangente a la trayectoria que recorre.</p></details>
+ </div>
+ <aside class="nota"><p>Lee cada pregunta y respóndela en voz alta sin mirar. Ábrela solo para comprobar.</p></aside>
+</section>
+
+<section class="slide" data-only="p" data-title="Práctica: guía para resolver" data-sec="Práctica">
+ <header class="h"><div class="tag">Práctica · Receta</div><h2>Cómo resolver la pata de seis barras</h2></header>
+ <div class="body cols" style="grid-template-columns:1fr 1fr;gap:26px">
+  <div class="hoja stack" style="gap:2px">
+   <div class="stp"><i>1</i><span><m>\omega_2=2\pi n/60</m>; Grübler y Grashof del lazo 1</span></div>
+   <div class="stp"><i>2</i><span>Dibujo: bancada → θ<sub>2</sub> → A → B → C → L → N → M</span></div>
+   <div class="stp"><i>3</i><span><m>oa=V_A\perp O_2A</m></span></div>
+   <div class="stp"><i>4</i><span>Lazo 1: <m>\perp AB</m> por a, <m>\perp O_4B</m> por o → b</span></div>
+   <div class="stp"><i>5</i><span><m>\omega_3=ab/AB</m>, <m>\omega_4=ob/O_4B</m></span></div>
+   <div class="stp"><i>6</i><span>Imagen: c (⊥AC, ⊥BC) · l: <m>V_L=\omega_4\,O_4L</m></span></div>
+   <div class="stp"><i>7</i><span>Lazo 2: <m>\perp CN</m> por c, <m>\perp LN</m> por l → n</span></div>
+   <div class="stp"><i>8</i><span>Pie: m (⊥LM por l, ⊥NM por n)</span></div>
+   <div class="stp"><i>9</i><span>Comprobar: I₂₄, I₁₃ y analítico</span></div>
+  </div>
+  <div class="stack" style="gap:12px">
+   <div class="warn"><p style="font-size:20px"><b>Errores típicos</b></p><ul style="font-size:19px;line-height:1.6"><li>Elegir el corte equivocado de los arcos.</li><li>Olvidar que <m>V_L</m> va ⊥ <m>O_4L</m>, no ⊥ <m>O_4B</m>.</li><li>Sentido de ω: mira hacia dónde empuja la flecha relativa.</li><li>Escala: 1 cuadro = 20 mm/s en todo el polígono.</li></ul></div>
+   <div class="info"><p style="font-size:19px">Botón <b>Respuestas</b> (o tecla R): todos los números, para 60° y otros ángulos.</p></div>
+  </div>
+ </div>
+ <aside class="nota"><p>Resuelve en papel siguiendo los 9 pasos y compara con el botón Respuestas.</p></aside>
+</section>
+
+<section class="slide" data-only="p" data-title="Práctica: otros ángulos" data-sec="Práctica">
+ <header class="h"><div class="tag">Práctica · Ejercicios</div><h2>Misma pata, otro ángulo: resuélvelo y comprueba</h2></header>
+ <div class="body cols" style="grid-template-columns:1.5fr 1fr;gap:24px">
+  <div class="fig"><canvas data-fig="prac" aria-label="Pata en el ángulo de práctica"></canvas></div>
+  <div class="stack" style="gap:14px">
+   <div class="prbar"><span style="font-size:20px">θ₂ =</span><button class="btn" data-pr="30">30°</button><button class="btn on" data-pr="90">90°</button><button class="btn" data-pr="120">120°</button><button class="btn" data-pr="240">240°</button><button class="btn" data-pr="300">300°</button></div>
+   <button class="btn" id="prShow" style="align-self:flex-start">Mostrar respuesta</button>
+   <div class="hoja" id="prRes" style="font-size:20px;line-height:1.75;min-height:300px"></div>
+  </div>
+ </div>
+ <aside class="nota"><p>Elige un ángulo, resuélvelo en papel y pulsa <b>Mostrar respuesta</b>.</p></aside>
+</section>
+
+<section class="slide" data-only="p" data-title="Práctica: guion de pizarra" data-sec="Práctica">
+ <header class="h"><div class="tag">Práctica · Guion de pizarra</div><h2>Lo que se escribe a mano mientras se explica</h2></header>
+ <div class="body stack" style="gap:18px">
+  <div class="pz">
+   <div><small>Datos</small><m>\omega_2=\frac{2\pi(60)}{60}=6.283</m> rad/s<br>Grübler 1 GDL · Grashof <m>30\lt35</m></div>
+   <div><small>Dibujo</small>A → B → C → L → N → M con compás<br><m>\theta_3\approx27.5^\circ</m>, <m>\theta_4\approx86.7^\circ</m></div>
+   <div><small>Lazo 1</small><m>V_A=62.8</m>, <m>V_{BA}=32.9</m>, <m>V_B=39.3</m><br><m>\omega_3=1.83</m> ↻ · <m>\omega_4=2.31</m> ↺</div>
+   <div><small>Imagen</small><m>V_C=70.7</m> · <m>V_L=2.31(48)=110.9</m></div>
+   <div><small>Lazo 2</small><m>V_{NC}=165.6</m>, <m>V_{NL}=47.7</m>, <m>V_N=109.3</m><br><m>\omega_5=3.07</m> ↺ · <m>\omega_6=1.99</m> ↻</div>
+   <div><small>Pie y CI</small><m>V_M=51.6</m> mm/s<br><m>\omega_4=6.283\frac{11.63}{31.63}=2.311</m></div>
+  </div>
+  <p class="small">Teclas: → avanza, ← retrocede, F pantalla completa, B pizarra en blanco, M índice, N notas, R respuestas. En celular o tableta: desliza.</p>
+ </div>
+ <aside class="nota"><p>Ensaya escribiendo esto en una hoja mientras pasas las diapositivas.</p></aside>
+</section>
+</div>
+
+<div id="nav"><button id="nvP" title="Anterior">‹</button><button id="nvM" title="Índice">☰</button><button id="nvF" title="Pantalla completa">⛶</button><button id="nvN" title="Siguiente">›</button></div>
+<div id="ov"><h3>Índice de diapositivas · clic para ir</h3><div class="g" id="ovg"></div></div>
+<div id="blank"></div>
+<div id="help">→ avanzar · ← volver · F pantalla completa · B pantalla en blanco · M índice</div>
+<div id="notes"></div>
+<script>
+"use strict";
+if(!document.body.classList.contains('practica'))document.querySelectorAll('[data-only="p"]').forEach(e=>e.remove());
+/* ================= mini-TeX → HTML (sin dependencias) ================= */
+const GREEK={alpha:'α',beta:'β',gamma:'γ',delta:'δ',theta:'θ',lambda:'λ',mu:'μ',pi:'π',phi:'φ',varphi:'φ',psi:'ψ',omega:'ω',ell:'ℓ',Delta:'Δ',Sigma:'Σ',Omega:'Ω'};
+const SYMS={infty:'∞',cdot:'·',times:'×',pm:'±',to:'→',rightarrow:'→',Rightarrow:'⇒',approx:'≈',perp:'⊥',angle:'∠',parallel:'∥',le:'≤',ge:'≥',lt:'<',gt:'>',neq:'≠',circ:'°',cap:'∩',equiv:'≡',ldots:'…',sum:'∑'};
+const OPSET='=+−±⇒≈<>≤≥→≠×∩≡';
+const FUNS=['sin','cos','tan','arctan','arctg','ln','min','max'];
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function tex(src){
+ let i=0,last='';const n=src.length;
+ const ws=()=>{while(i<n&&/\s/.test(src[i]))i++};
+ function cmd(){i++;if(i>=n)return'';if(!/[A-Za-z]/.test(src[i]))return src[i++];const s=i;while(i<n&&/[A-Za-z]/.test(src[i]))i++;return src.slice(s,i)}
+ function group(){i++;last='';const h=seq('}');i++;return h}
+ function raw(){ws();if(src[i]!=='{')return src[i++]||'';let d=1;const s=++i;while(i<n&&d){if(src[i]==='{')d++;else if(src[i]==='}')d--;i++}return src.slice(s,i-1)}
+ function arg(){ws();if(src[i]==='{')return group();return atom()}
+ function sym(s){if(s==='∠'){last='open';return s}if(OPSET.includes(s)){if((s==='−'||s==='+'||s==='±')&&(last===''||last==='op'||last==='open')){last='op';return s}last='op';return `<span class="op">${esc(s)}</span>`}last='atom';return esc(s)}
+ function delim(){ws();let d=src[i++];if(d==='\\'){i--;d=cmd()}return d==='.'?'':d}
+ function atom(){
+  const ch=src[i];
+  if(ch==='{'){const h=group();last='atom';return h}
+  if(ch==='\\'){
+   const c=cmd();
+   if(c==='frac'||c==='dfrac'||c==='tfrac'){const a=arg(),b=arg();last='atom';return `<span class="fr"><span class="nu">${a}</span><span class="de">${b}</span></span>`}
+   if(c==='sqrt'){const a=arg();last='atom';const big=/class="fr"|lr big/.test(a)?' big':'';return `<span class="sq${big}"><span class="rs">√</span><span class="ra">${a}</span></span>`}
+   if(c==='text'||c==='mathrm'){const t=raw();last='atom';return `<span class="tx">${esc(t)}</span>`}
+   if(c==='mathbf'){const a=arg();last='atom';return `<b class="bf">${a.replace(/<\/?i>/g,'')}</b>`}
+   if(c==='overline'){const a=arg();last='atom';return `<span class="ov">${a}</span>`}
+   if(c==='hat'){const a=arg();last='atom';return a.replace(/^(<i>)?([^<])/,(m0,p,q)=>(p||'')+q+'̂')}
+   if(c==='left'){const dl=delim();const inner=seq('\\right');i+=6;const dr=delim();last='atom';const big=inner.includes('class="fr"')?' big':'';return `<span class="lr${big}"><span class="dl">${esc(dl)}</span>${inner}<span class="dl">${esc(dr)}</span></span>`}
+   if(c==='quad')return '<span style="display:inline-block;width:1em"></span>';
+   if(c==='qquad')return '<span style="display:inline-block;width:2em"></span>';
+   if(c===',')return '<span style="display:inline-block;width:.17em"></span>';
+   if(c===' '||c===';')return '<span style="display:inline-block;width:.3em"></span>';
+   if(c==='{'||c==='}'){last='open';return c}
+   if(GREEK[c]){last='atom';return c==='Delta'||c==='Sigma'||c==='Omega'?GREEK[c]:`<i>${GREEK[c]}</i>`}
+   if(SYMS[c])return sym(SYMS[c]);
+   if(FUNS.includes(c)){last='open';return `<span class="fn">${c}</span>`}
+   last='atom';return esc('\\'+c);
+  }
+  i++;
+  if(ch==='-')return sym('−');
+  if('=+<>'.includes(ch))return sym(ch);
+  if(ch==='('||ch==='['){last='open';return ch}
+  if(/\s/.test(ch))return '';
+  if(ch==='~')return '&nbsp;';
+  if(/[A-Za-z]/.test(ch)){last='atom';return `<i>${ch}</i>`}
+  last='atom';return esc(ch);
+ }
+ function seq(end){
+  let h='';
+  while(i<n){
+   if(end==='}'&&src[i]==='}')break;
+   if(end==='\\right'&&src.startsWith('\\right',i))break;
+   const ch=src[i];
+   if(ch==='^'||ch==='_'){i++;ws();if(ch==='^'&&src.startsWith('\\circ',i)){i+=5;h+='°';last='atom';continue}const a=arg();h+=ch==='^'?`<sup>${a}</sup>`:`<sub>${a}</sub>`;last='atom';continue}
+   h+=atom();
+  }
+  return h;
+ }
+ return seq('');
+}
+document.querySelectorAll('m').forEach(e=>{try{e.innerHTML=tex(e.textContent)}catch(err){console.error('tex',e.textContent,err)}});
+
+/* ================= cinemática (Norton) ================= */
+const D=Math.PI/180, M={a:6.29,b:40,c:20,d:44.28}, W2=2*Math.PI*126/60, TT=2*Math.PI/W2;
+function kin(t2,sg=-1){
+ const {a,b,c,d}=M;
+ const K1=d/a,K2=d/c,K3=(a*a-b*b+c*c+d*d)/(2*a*c),K4=d/b,K5=(c*c-d*d-a*a-b*b)/(2*a*b);
+ const ct=Math.cos(t2),st=Math.sin(t2);
+ const A=ct-K1-K2*ct+K3,B=-2*st,C=K1-(K2+1)*ct+K3,Dd=ct-K1+K4*ct+K5,E=-2*st,F=K1+(K4-1)*ct+K5;
+ const t4=2*Math.atan((-B+sg*Math.sqrt(Math.max(0,B*B-4*A*C)))/(2*A));
+ const t3=2*Math.atan((-E+sg*Math.sqrt(Math.max(0,E*E-4*Dd*F)))/(2*Dd));
+ const w3=a*W2/b*Math.sin(t4-t2)/Math.sin(t3-t4), w4=a*W2/c*Math.sin(t2-t3)/Math.sin(t4-t3);
+ const Ap=[a*ct,a*st],Bp=[d+c*Math.cos(t4),c*Math.sin(t4)];
+ const VA=[-a*W2*st,a*W2*ct],VB=[-c*w4*Math.sin(t4),c*w4*Math.cos(t4)],VBA=[-b*w3*Math.sin(t3),b*w3*Math.cos(t3)];
+ let mu=Math.abs(t4-t3)%(2*Math.PI);if(mu>Math.PI)mu=2*Math.PI-mu;
+ const dy=Bp[1]-Ap[1];const I24=Math.abs(dy)<1e-9?Infinity:Ap[0]-Ap[1]*(Bp[0]-Ap[0])/dy;
+ return {t2,t3,t4,w3,w4,A:Ap,B:Bp,VA,VB,VBA,mu,I24};
+}
+const T4MID=(97.07+133.73)/2*D;
+function rockDev(th){return kin(th,-1).t4-T4MID}
+const nd=x=>{x=((x/D)%360+360)%360;return x>180?x-360:x};
+
+/* ================= ayudas de dibujo ================= */
+const COL={a:'#c0392b',b:'#1e8449',c:'#7d3c98',d:'#2e5d9f',x:'#e67e22',blue:'#1a6a9a',ink:'#1d2433',grid:'#e3edf6',grid2:'#c9dced',gray:'#8a94a6',gold:'#c9a45c'};
+function prep(cv){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return null;const r=2;if(cv.width!==w*r||cv.height!==h*r){cv.width=w*r;cv.height=h*r}const ctx=cv.getContext('2d');ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,w,h);ctx.lineJoin='round';ctx.lineCap='round';return {ctx,w,h}}
+function view(x0,x1,y0,y1,w,h,pad=24){const k=Math.min((w-2*pad)/(x1-x0),(h-2*pad)/(y1-y0));const ox=(w-k*(x1-x0))/2-k*x0,oy=(h+k*(y1-y0))/2+k*y0;return {k,X:x=>ox+k*x,Y:y=>oy-k*y,P:p=>[ox+k*p[0],oy-k*p[1]],inv:(px,py)=>[(px-ox)/k,(oy-py)/k]}}
+function line(ctx,p,q,col,lw=2,dash){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();ctx.restore()}
+function arrow(ctx,p,q,col,lw=3,hl=14){const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy);if(L<1.5)return;const ux=dx/L,uy=dy/L,h=Math.min(hl,L*.55),bx=q[0]-ux*h,by=q[1]-uy*h;ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(bx,by);ctx.stroke();ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(bx-uy*h*.42,by+ux*h*.42);ctx.lineTo(bx+uy*h*.42,by-ux*h*.42);ctx.closePath();ctx.fill();ctx.restore()}
+function pin(ctx,p,r=6){ctx.save();ctx.fillStyle='#fff';ctx.strokeStyle=COL.ink;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill();ctx.stroke();ctx.restore()}
+function dot(ctx,p,r,col){ctx.save();ctx.fillStyle=col;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill();ctx.restore()}
+function ground(ctx,p,s=13){ctx.save();ctx.strokeStyle=COL.ink;ctx.fillStyle='#fff';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]-s,p[1]+s*1.3);ctx.lineTo(p[0]+s,p[1]+s*1.3);ctx.closePath();ctx.fill();ctx.stroke();const y=p[1]+s*1.3;ctx.beginPath();ctx.moveTo(p[0]-s*1.5,y);ctx.lineTo(p[0]+s*1.5,y);ctx.stroke();ctx.lineWidth=1.2;for(let x=-s*1.4;x<s*1.5;x+=s*.45){ctx.beginPath();ctx.moveTo(p[0]+x,y);ctx.lineTo(p[0]+x-s*.4,y+s*.45);ctx.stroke()}ctx.restore()}
+// arco en ángulos matemáticos (antihorario, y hacia arriba)
+function arcA(ctx,c,r,a0,a1,col,lw=2,dash){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.arc(c[0],c[1],r,-a0,-a1,a1>a0);ctx.stroke();ctx.restore()}
+// texto matemático en canvas: _x / _{..} subíndice, ^ superíndice, *negrita*, "texto normal"
+function mt(ctx,s,x,y,o={}){
+ const size=o.size||20,col=o.color||COL.ink;const segs=[];let i=0,bold=false,q=false;
+ while(i<s.length){const ch=s[i];
+  if(ch==='"'){q=!q;i++;continue}
+  if(ch==='*'&&!q){bold=!bold;i++;continue}
+  if((ch==='_'||ch==='^')&&!q){let t;if(s[i+1]==='{'){const j=s.indexOf('}',i);t=s.slice(i+2,j);i=j+1}else{t=s[i+1];i+=2}segs.push({t,sub:ch==='_'?1:-1,bold,it:/^[A-Za-z]+$/.test(t)&&!bold,pl:false});continue}
+  const isL=/[A-Za-z]/.test(ch);let j=i;while(j<s.length&&!'"*_^'.includes(s[j])&&(/[A-Za-z]/.test(s[j])===isL))j++;
+  segs.push({t:s.slice(i,j),sub:0,bold,it:!q&&!bold&&isL,pl:q});i=j;}
+ const fnt=g=>`${g.bold?'bold ':''}${g.it?'italic ':''}${g.sub?Math.round(size*.7):size}px ${g.pl?'"Segoe UI",sans-serif':'Cambria,"Cambria Math","Times New Roman",serif'}`;
+ let wt=0;for(const g of segs){ctx.font=fnt(g);g.w=ctx.measureText(g.t).width;wt+=g.w}
+ let cx=o.align==='center'?x-wt/2:o.align==='right'?x-wt:x;
+ const CW=ctx.canvas.width/2;cx=Math.max(6,Math.min(cx,CW-wt-6));
+ ctx.save();ctx.textBaseline='middle';
+ if(o.bg){ctx.fillStyle=o.bg;ctx.globalAlpha=.88;ctx.fillRect(cx-4,y-size*.66,wt+8,size*1.32);ctx.globalAlpha=1}
+ ctx.fillStyle=col;
+ for(const g of segs){ctx.font=fnt(g);ctx.fillText(g.t,cx,y+(g.sub===1?size*.32:g.sub===-1?-size*.36:0));cx+=g.w}
+ ctx.restore();return wt;
+}
+function tx(ctx,s,x,y,o={}){ctx.save();ctx.font=`${o.w||400} ${o.size||16}px "Segoe UI",sans-serif`;ctx.fillStyle=o.color||COL.ink;ctx.textAlign=o.align||'left';ctx.textBaseline=o.base||'middle';ctx.fillText(s,x,y);ctx.restore()}
+function grid(ctx,v,x0,x1,y0,y1,st){ctx.save();ctx.lineWidth=1;for(let x=Math.ceil(x0/st)*st;x<=x1+1e-9;x+=st){ctx.strokeStyle=Math.abs(Math.round(x/st)%2)===0?COL.grid2:COL.grid;ctx.beginPath();ctx.moveTo(v.X(x),v.Y(y0));ctx.lineTo(v.X(x),v.Y(y1));ctx.stroke()}for(let y=Math.ceil(y0/st)*st;y<=y1+1e-9;y+=st){ctx.strokeStyle=Math.abs(Math.round(y/st)%2)===0?COL.grid2:COL.grid;ctx.beginPath();ctx.moveTo(v.X(x0),v.Y(y));ctx.lineTo(v.X(x1),v.Y(y));ctx.stroke()}ctx.restore()}
+function mech(ctx,v,k,o={}){const lw=o.lw||5,O2=v.P([0,0]),O4=v.P([M.d,0]),A=v.P(k.A),B=v.P(k.B),dash=o.dash;
+ if(!o.noGround)line(ctx,O2,O4,COL.d,lw,dash);line(ctx,O4,B,COL.c,lw,dash);line(ctx,A,B,COL.b,lw,dash);line(ctx,O2,A,COL.a,lw,dash);
+ if(!o.noGround){ground(ctx,O2,o.gs||12);ground(ctx,O4,o.gs||12)}
+ const r=o.pr||5.5;pin(ctx,O2,r);pin(ctx,O4,r);pin(ctx,A,r);pin(ctx,B,r);return {O2,O4,A,B}}
+const add=(p,q)=>[p[0]+q[0],p[1]+q[1]], sc=(p,s)=>[p[0]*s,p[1]*s];
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;if(f>0){r+=(255-r)*f;g+=(255-g)*f;b+=(255-b)*f}else{r*=1+f;g*=1+f;b*=1+f}return `rgb(${r|0},${g|0},${b|0})`}
+function box(ctx,x,y,w,h){ctx.save();ctx.fillStyle='rgba(255,255,255,.95)';ctx.strokeStyle='#cbd6e2';ctx.lineWidth=1;ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);ctx.restore()}
+
+
+/* ================= figuras · cuadrúpedo (pata de seis barras, θ2 = 60°) ================= */
+let T=0;const figs={};const ORA='#e67e22';const MS={play:false};
+const QP={a:10,d:20,AB:18,BC:28,AC:43,c:17,O4L:48,BL:64,CN:54,LN:24,LM:59,NM:68,rpm:60};
+const QW2=2*Math.PI*QP.rpm/60;
+const C5='#e67e22',C6='#1a6a9a';
+const qsub=(p,q)=>[p[0]-q[0],p[1]-q[1]],qlen=p=>Math.hypot(p[0],p[1]),qang=p=>Math.atan2(p[1],p[0])/D,qdot=(u,v)=>u[0]*v[0]+u[1]*v[1];
+function qcc(P,r1,Q,r2,near){const d=qlen(qsub(Q,P));const a=(r1*r1-r2*r2+d*d)/(2*d);const h2=r1*r1-a*a;if(h2<0)return null;const h=Math.sqrt(h2);const u=[(Q[0]-P[0])/d,(Q[1]-P[1])/d];const m=[P[0]+u[0]*a,P[1]+u[1]*a];
+ const s1=[m[0]-u[1]*h,m[1]+u[0]*h],s2=[m[0]+u[1]*h,m[1]-u[0]*h];return qlen(qsub(s1,near))<qlen(qsub(s2,near))?s1:s2}
+const qcr=(w,r)=>[-w*r[1],w*r[0]];
+const QCACHE={};
+function qsolve(T2){T2=((Math.round(T2*2)/2)%360+360)%360;if(QCACHE[T2])return QCACHE[T2];
+ let st={B:[19.3,16.7],C:[46.5,9.4],L:[37.8,-44.2],N:[54.5,-43.5],M:[13.7,-98.5]},r;const O4=[QP.d,0];
+ const n=Math.round(((T2-60)%360+360)%360*2);
+ for(let i=0;i<=n;i++){const t=60+i/2;const A=[QP.a*Math.cos(t*D),QP.a*Math.sin(t*D)];const B=qcc(A,QP.AB,O4,QP.c,st.B),C=qcc(A,QP.AC,B,QP.BC,st.C),L=qcc(O4,QP.O4L,B,QP.BL,st.L),N=qcc(C,QP.CN,L,QP.LN,st.N),M=qcc(L,QP.LM,N,QP.NM,st.M);st={B,C,L,N,M};r={t:T2,A,B,C,L,N,M,O4,O2:[0,0]}}
+ const {A,B,C,L,N,M}=r;const VA=qcr(QW2,A),rBA=qsub(B,A),rBO=qsub(B,O4);
+ const s2=(a11,a12,a21,a22,b1,b2)=>{const det=a11*a22-a12*a21;return[(b1*a22-a12*b2)/det,(a11*b2-b1*a21)/det]};
+ const [w3,w4]=s2(-rBA[1],rBO[1],rBA[0],-rBO[0],-VA[0],-VA[1]);
+ const VB=qcr(w4,rBO),VC=add(VA,qcr(w3,qsub(C,A))),VL=qcr(w4,qsub(L,O4)),rNC=qsub(N,C),rNL=qsub(N,L),dv=qsub(VL,VC);const [w5,w6]=s2(-rNC[1],rNL[1],rNC[0],-rNL[0],dv[0],dv[1]);
+ const VN=add(VC,qcr(w5,rNC)),VM=add(VL,qcr(w6,qsub(M,L)));
+ return QCACHE[T2]=Object.assign(r,{VA,VB,VC,VL,VN,VM,VBA:qsub(VB,VA),VNC:qsub(VN,VC),VNL:qsub(VN,VL),w3,w4,w5,w6})}
+const Q60=qsolve(60);
+let QPATH=null;function qpath(){if(!QPATH){QPATH=[];for(let t=0;t<360;t+=3)QPATH.push(qsolve(t).M)}return QPATH}
+
+/* ---------- utilidades de dibujo (como en la anguila) ---------- */
+function protractor(ctx,c,R,hl){ctx.save();ctx.translate(c[0],c[1]);
+ ctx.fillStyle='rgba(120,170,225,.17)';ctx.strokeStyle='rgba(30,80,140,.85)';ctx.lineWidth=1.4;
+ ctx.beginPath();ctx.moveTo(R,0);ctx.arc(0,0,R,0,-Math.PI,true);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.arc(0,0,R*.42,0,-Math.PI,true);ctx.stroke();
+ for(let d=0;d<=180;d+=5){const a=-d*D,L=d%30===0?R*.2:d%10===0?R*.12:R*.065;ctx.lineWidth=d%10===0?1.3:.9;ctx.beginPath();ctx.moveTo(R*Math.cos(a),R*Math.sin(a));ctx.lineTo((R-L)*Math.cos(a),(R-L)*Math.sin(a));ctx.stroke();
+  if(d%30===0){ctx.save();ctx.fillStyle='rgba(20,50,100,.95)';ctx.font=`600 ${Math.max(10,Math.round(R*.105))}px "Segoe UI"`;ctx.textAlign='center';ctx.textBaseline='middle';const r2=R*.68;ctx.fillText(String(d),r2*Math.cos(a),r2*Math.sin(a));ctx.restore()}}
+ ctx.fillStyle='#1a3d6b';ctx.beginPath();ctx.arc(0,0,2.6,0,7);ctx.fill();
+ (hl||[]).forEach(([d,col])=>{const a=-d*D;ctx.save();ctx.strokeStyle=col;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(R*1.1*Math.cos(a),R*1.1*Math.sin(a));ctx.stroke();ctx.restore()});
+ ctx.restore()}
+function compass(ctx,c,p){const mx=(c[0]+p[0])/2,my=(c[1]+p[1])/2,dx=p[0]-c[0],dy=p[1]-c[1],L=Math.hypot(dx,dy)||1;let nx=-dy/L,ny=dx/L;if(ny>0){nx=-nx;ny=-ny}
+ const hh=Math.min(L*.42,60),hz=[mx+nx*hh,my+ny*hh];ctx.save();ctx.globalAlpha=.9;
+ line(ctx,c,hz,'#4f5968',4);line(ctx,hz,p,'#4f5968',4);line(ctx,hz,[hz[0]+nx*18,hz[1]+ny*18],'#4f5968',5);
+ ctx.fillStyle='#c9a45c';ctx.strokeStyle='#4f5968';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(hz[0],hz[1],7,0,7);ctx.fill();ctx.stroke();
+ dot(ctx,c,3.5,'#4f5968');dot(ctx,p,4,ORA);ctx.restore()}
+function ruler(ctx,v,x0,x1,y){const K=v.k,Hh=Math.max(22,K*3.2),L=v.X(x0)-10,R=v.X(x1)+10,B=v.Y(y)+Hh+6,Tp=B-Hh;ctx.save();
+ ctx.fillStyle='rgba(252,234,160,.92)';ctx.strokeStyle='#a9832a';ctx.lineWidth=1.2;ctx.fillRect(L,Tp,R-L,Hh);ctx.strokeRect(L,Tp,R-L,Hh);
+ for(let x=Math.ceil(x0);x<=x1+.01;x++){const px=v.X(x),len=x%10===0?Hh*.55:x%5===0?Hh*.4:Hh*.22;ctx.beginPath();ctx.moveTo(px,Tp);ctx.lineTo(px,Tp+len);ctx.stroke();
+  if(x%10===0){ctx.fillStyle='#6b5212';ctx.font='600 11px "Segoe UI"';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(x/10)+' cm',px,Tp+Hh*.78)}}
+ ctx.restore()}
+function rotArrow(ctx,c,r,a0,a1,col,lw=2.6){arcA(ctx,c,r,a0,a1,col,lw);const s=a1>a0?1:-1,e=[c[0]+r*Math.cos(a1),c[1]-r*Math.sin(a1)],t=[-Math.sin(a1)*s,-Math.cos(a1)*s];arrow(ctx,[e[0]-t[0]*12,e[1]-t[1]*12],[e[0]+t[0]*3,e[1]+t[1]*3],col,lw,12)}
+const unit=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1;return [dx/L,dy/L]};
+function inter(p1,d1,p2,d2){const det=d1[0]*(-d2[1])-d1[1]*(-d2[0]);const s=((p2[0]-p1[0])*(-d2[1])-(p2[1]-p1[1])*(-d2[0]))/det;return [p1[0]+s*d1[0],p1[1]+s*d1[1]]}
+function lab(ctx,s,P,dx,dy,o={}){mt(ctx,s,P[0]+dx,P[1]+dy,Object.assign({size:19,align:'center',bg:'#fff'},o))}
+function tri(ctx,ps,col){ctx.save();ctx.fillStyle=col;ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();ctx.restore()}
+function sarc(ctx,c,r,a0,a1,col,lw=1.6){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();ctx.arc(c[0],c[1],r,-a0,-a1,true);ctx.stroke();ctx.restore()}
+
+/* ---------- la pata completa ---------- */
+function leg(ctx,v,r,o={}){const lw=o.lw||5,P=v.P,O2=P(r.O2),O4=P(r.O4),A=P(r.A),B=P(r.B),C=P(r.C),L=P(r.L),N=P(r.N),M=P(r.M),hl=o.hl||0,al=k=>hl&&hl!==k?.22:1;
+ ctx.save();
+ if(o.path){ctx.save();ctx.strokeStyle='rgba(90,100,120,.55)';ctx.setLineDash([6,5]);ctx.lineWidth=1.6;ctx.beginPath();qpath().forEach((p,i)=>{const q=P(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.stroke();ctx.restore()}
+ ctx.globalAlpha=al(1);line(ctx,O2,O4,COL.d,lw*.7,[8,6]);ground(ctx,O2,11);ground(ctx,O4,11);
+ ctx.globalAlpha=al(3);tri(ctx,[A,B,C],'rgba(30,132,73,.16)');line(ctx,A,B,COL.b,lw);line(ctx,B,C,COL.b,lw);line(ctx,A,C,COL.b,lw*.6);
+ ctx.globalAlpha=al(4);tri(ctx,[O4,B,L],'rgba(125,60,152,.13)');line(ctx,O4,B,COL.c,lw);line(ctx,O4,L,COL.c,lw);line(ctx,B,L,COL.c,lw*.6);
+ ctx.globalAlpha=al(5);line(ctx,C,N,C5,lw);
+ ctx.globalAlpha=al(6);tri(ctx,[L,N,M],'rgba(26,106,154,.15)');line(ctx,L,N,C6,lw);line(ctx,L,M,C6,lw);line(ctx,N,M,C6,lw*.6);
+ ctx.globalAlpha=al(2);line(ctx,O2,A,COL.a,lw+1);
+ ctx.globalAlpha=1;[O2,O4,A,B,C,L,N].forEach(p=>pin(ctx,p,5));dot(ctx,M,5,COL.ink);
+ if(o.lab!==false){const s=o.ls||18;[[O2,'O_2',-24,16],[O4,'O_4',22,16],[A,'A',-18,-10],[B,'B',0,-18],[C,'C',16,-12],[L,'L',-18,0],[N,'N',18,0],[M,'M',16,10]].forEach(([p,t,dx,dy])=>lab(ctx,t,p,dx,dy,{size:s}))}
+ ctx.restore();return {O2,O4,A,B,C,L,N,M}}
+const QV=(w,h,pad=22)=>view(-12,74,-110,24,w,h,pad);
+
+/* portada / ruta / caso: pata animada con la trayectoria del pie */
+figs.legAnim={anim:1,draw(c){const {ctx,w,h}=c;const v=view(-12,122,-110,24,w,h,18);const t=(60+T*90)%360;const r=qsolve(t);
+ grid(ctx,v,-12,122,-110,24,10);const p=leg(ctx,v,r,{path:1,lw:Math.max(3,v.k*.9),ls:15});
+ arrow(ctx,p.A,v.P(add(r.A,sc(r.VA,.12))),COL.a,3,11);arrow(ctx,p.M,v.P(add(r.M,sc(r.VM,.12))),COL.ink,3.4,12);
+ tx(ctx,'trayectoria del pie M',w-14,h-14,{size:14,color:'#6b7891',align:'right'})}};
+
+/* eslabones y función */
+figs.roles={draw(c,st){const {ctx,w,h}=c;const v=QV(w,h);grid(ctx,v,-12,74,-110,24,5);const r=Q60;const hl=[0,1,2,3,4,5,6][Math.min(st,6)]||0;const p=leg(ctx,v,r,{hl,lw:6});
+ const tags=[[1,'1 bancada',add(p.O2,[(p.O4[0]-p.O2[0])/2,44]),COL.d],[2,'2 manivela (motriz)',add(p.A,[-105,4]),COL.a],[3,'3 acoplador ABC',add(p.C,[-20,-40]),COL.b],[4,'4 balancín O₄BL',add(p.L,[-110,-70]),COL.c],[5,'5 biela CN',add(p.N,[40,-80]),C5],[6,'6 pie LNM',add(p.M,[90,-30]),C6]];
+ tags.forEach(([k,s,P,col])=>{if(!st||st>=k)tx(ctx,s,P[0],P[1],{size:17,w:700,color:col,align:'center'})});
+ if(!st||st>=2)rotArrow(ctx,p.O2,v.k*4.2,100*D,330*D,COL.a,2.4)}};
+
+/* enunciado: medidas */
+figs.enun={draw(c){const {ctx,w,h}=c;const v=QV(w,h);grid(ctx,v,-12,74,-110,24,5);const r=Q60;const p=leg(ctx,v,r,{lw:5,path:0});
+ const m=(P,Q,s,dx=0,dy=0,col=COL.ink)=>{const x=(P[0]+Q[0])/2+dx,y=(P[1]+Q[1])/2+dy;mt(ctx,s,x,y,{size:15,color:col,bg:'#fff',align:'center'})};
+ m(p.O2,p.O4,'d = 20',0,16,COL.d);m(p.O2,p.A,'a = 10',-30,0,COL.a);m(p.A,p.B,'18',-4,-14,COL.b);m(p.B,p.C,'28',6,-14,COL.b);m(p.A,p.C,'43',0,12,COL.b);
+ m(p.O4,p.B,'17',16,0,COL.c);m(p.O4,p.L,'48',18,0,COL.c);m(p.B,p.L,'64',-22,0,COL.c);m(p.C,p.N,'54',22,0,C5);m(p.L,p.N,'24',0,-14,C6);m(p.L,p.M,'59',-22,0,C6);m(p.N,p.M,'68',22,0,C6);
+ arcA(ctx,p.O2,v.k*4,0,60*D,COL.a,2);mt(ctx,'θ_2 = 60°',p.O2[0]+v.k*5.5,p.O2[1]-v.k*3.2,{size:16,color:COL.a,bg:'#fff'});
+ rotArrow(ctx,p.O2,v.k*2.6,110*D,250*D,COL.a,2.2);tx(ctx,'60 rpm',p.O2[0]-v.k*4,p.O2[1]+v.k*4.6,{size:15,w:700,color:COL.a,align:'right'})}};
+
+/* a) dibujo a escala paso a paso */
+figs.escala={draw(c,st){const {ctx,w,h}=c;const v=view(-14,76,-112,26,w,h,16);grid(ctx,v,-14,76,-112,26,5);const r=Q60,P=v.P,K=v.k;
+ const O2=P([0,0]),O4=P([20,0]),A=P(r.A),B=P(r.B),C=P(r.C),L=P(r.L),N=P(r.N),M=P(r.M);
+ const arcs=(c0,rad,pt,col)=>{const a=Math.atan2(-(pt[1]-c0[1]),pt[0]-c0[0]);sarc(ctx,c0,rad*K,a-.28,a+.28,col,1.8)};
+ if(st>=1){ruler(ctx,v,0,20,0);line(ctx,O2,O4,COL.d,4);ground(ctx,O2,10);ground(ctx,O4,10)}
+ if(st===2)protractor(ctx,O2,K*16,[[60,COL.a]]);
+ if(st>=2)line(ctx,O2,A,COL.a,5);
+ if(st===3){arcs(A,18,B,ORA);arcs(O4,17,B,ORA);compass(ctx,O4,B)}
+ if(st>=3){line(ctx,A,B,COL.b,5);line(ctx,O4,B,COL.c,5)}
+ if(st===4){arcs(A,43,C,ORA);arcs(B,28,C,ORA);compass(ctx,B,C)}
+ if(st>=4){tri(ctx,[A,B,C],'rgba(30,132,73,.16)');line(ctx,B,C,COL.b,5);line(ctx,A,C,COL.b,3)}
+ if(st===5){arcs(O4,48,L,ORA);arcs(B,64,L,ORA);compass(ctx,O4,L)}
+ if(st>=5){tri(ctx,[O4,B,L],'rgba(125,60,152,.13)');line(ctx,O4,L,COL.c,5);line(ctx,B,L,COL.c,3)}
+ if(st===6){arcs(C,54,N,ORA);arcs(L,24,N,ORA);compass(ctx,L,N)}
+ if(st>=6){line(ctx,C,N,C5,5);line(ctx,L,N,C6,5)}
+ if(st===7){arcs(L,59,M,ORA);arcs(N,68,M,ORA);compass(ctx,N,M)}
+ if(st>=7){tri(ctx,[L,N,M],'rgba(26,106,154,.15)');line(ctx,L,M,C6,5);line(ctx,N,M,C6,3)}
+ const pts=[[O2,'O_2',-22,16,1],[O4,'O_4',22,16,1],[A,'A',-16,-12,2],[B,'B',0,-18,3],[C,'C',16,-12,4],[L,'L',-18,0,5],[N,'N',18,0,6],[M,'M',16,10,7]];
+ pts.forEach(([p,t,dx,dy,k])=>{if(st>=k){pin(ctx,p,4.5);lab(ctx,t,p,dx,dy,{size:16})}});
+ if(st>=8){protractor(ctx,A,K*9,[[27.5,COL.b]]);protractor(ctx,O4,K*9,[[86.74,COL.c]]);mt(ctx,'θ_3 ≈ 27.5°',A[0]+K*6,A[1]-K*11,{size:15,color:COL.b,bg:'#fff'});mt(ctx,'θ_4 ≈ 86.7°',O4[0]+K*10,O4[1]-K*5,{size:15,color:COL.c,bg:'#fff'})}
+ if(!st){const p=leg(ctx,v,r,{lw:5})}}};
+
+/* concepto: imagen de velocidad del eslabón ternario */
+figs.imagen={draw(c){const {ctx,w,h}=c;const r=Q60;const lw=w*.5;const v=view(-4,52,-4,22,lw,h,20);grid(ctx,v,-4,52,-4,22,5);const P=v.P;
+ const A=P(r.A),B=P(r.B),C=P(r.C);tri(ctx,[A,B,C],'rgba(30,132,73,.18)');line(ctx,A,B,COL.b,5);line(ctx,B,C,COL.b,5);line(ctx,A,C,COL.b,3);[A,B,C].forEach(p=>pin(ctx,p,5));
+ lab(ctx,'A',A,-14,-10);lab(ctx,'B',B,0,-18);lab(ctx,'C',C,16,-10);tx(ctx,'eslabón 3 (acoplador ABC)',lw/2,h-18,{size:15,color:'#6b7891',align:'center'});
+ const k=Math.min(w-lw,h)*.42/Math.max(qlen(r.VA),qlen(r.VB),qlen(r.VC)),o=[lw+(w-lw)*.68,h*.38],Q=p=>[o[0]+p[0]*k,o[1]-p[1]*k];const a=Q(r.VA),b=Q(r.VB),cc=Q(r.VC);
+ tri(ctx,[a,b,cc],'rgba(30,132,73,.18)');arrow(ctx,o,a,COL.a,3,12);arrow(ctx,o,b,COL.c,3,12);arrow(ctx,o,cc,ORA,3,12);line(ctx,a,b,COL.b,2.4);line(ctx,b,cc,COL.b,2.4);line(ctx,a,cc,COL.b,2.4);
+ lab(ctx,'o',o,10,-12,{size:17});lab(ctx,'a',a,-12,-10,{size:17});lab(ctx,'b',b,-14,8,{size:17});lab(ctx,'c',cc,-8,14,{size:17});
+ tx(ctx,'polígono: abc ~ ABC (girado 90°)',lw+(w-lw)/2,h-18,{size:15,color:'#6b7891',align:'center'})}};
+
+/* polígono completo de velocidades (dos lazos) */
+figs.poly={draw(c,st){const {ctx,w,h}=c;const r=Q60;const lw=w*.33;const vm=view(-8,66,-108,20,lw,h,14);grid(ctx,vm,-8,66,-108,20,5);const p=leg(ctx,vm,r,{lw:3.4,ls:14});
+ if(st>=1)arrow(ctx,p.A,vm.P(add(r.A,sc(r.VA,.12))),COL.a,2.6,10);
+ // polígono a la derecha, escala de velocidades
+ const xs=[0,r.VA[0],r.VB[0],r.VC[0],r.VL[0],r.VN[0],r.VM[0]],ys=[0,r.VA[1],r.VB[1],r.VC[1],r.VL[1],r.VN[1],r.VM[1]];
+ const x0=Math.min(...xs)-25,x1=Math.max(...xs)+25,y0=Math.min(...ys)-25,y1=Math.max(...ys)+25;const v=view(x0,x1,y0,y1,w-lw,h,30);const V=q=>{const t=v.P(q);return [t[0]+lw,t[1]]};
+ ctx.save();ctx.strokeStyle=COL.grid;ctx.lineWidth=1;for(let x=Math.ceil(x0/20)*20;x<=x1;x+=20){ctx.beginPath();ctx.moveTo(V([x,y0])[0],V([x,y0])[1]);ctx.lineTo(V([x,y1])[0],V([x,y1])[1]);ctx.stroke()}for(let y=Math.ceil(y0/20)*20;y<=y1;y+=20){ctx.beginPath();ctx.moveTo(V([x0,y])[0],V([x0,y])[1]);ctx.lineTo(V([x1,y])[0],V([x1,y])[1]);ctx.stroke()}ctx.restore();
+ const o=V([0,0]),a=V(r.VA),b=V(r.VB),cc=V(r.VC),l=V(r.VL),n=V(r.VN),m=V(r.VM);const perpLine=(pt,dir,len=150)=>{const u=unit([0,0],dir);line(ctx,[pt[0]-u[1]*len,pt[1]+u[0]*len],[pt[0]+u[1]*len,pt[1]-u[0]*len],'#9aa6b8',1.4,[6,5])};
+ const sd=(P,Q)=>{const t=qsub(Q,P);return [t[0],-t[1]]};// dirección de eslabón en pantalla
+ const SA=vm.P(r.A),SB=vm.P(r.B),SC=vm.P(r.C),SL=vm.P(r.L),SN=vm.P(r.N),SM=vm.P(r.M),SO4=vm.P(r.O4);
+ const dirS=(P,Q)=>[Q[0]-P[0],Q[1]-P[1]];
+ dot(ctx,o,5,COL.ink);lab(ctx,'o',o,-12,14,{size:18});
+ if(st>=1){arrow(ctx,o,a,COL.a,3.4,13);lab(ctx,'a',a,-14,-8,{size:18})}
+ if(st===2){perpLine(a,dirS(SA,SB));perpLine(o,dirS(SO4,SB))}
+ if(st>=2){arrow(ctx,a,b,COL.b,3,12);arrow(ctx,o,b,COL.c,3.4,13);lab(ctx,'b',b,14,10,{size:18})}
+ if(st===4){perpLine(a,dirS(SA,SC));perpLine(b,dirS(SB,SC))}
+ if(st>=4){tri(ctx,[a,b,cc],'rgba(30,132,73,.16)');line(ctx,a,cc,COL.b,2);line(ctx,b,cc,COL.b,2);arrow(ctx,o,cc,ORA,3.2,12);lab(ctx,'c',cc,-14,10,{size:18})}
+ if(st===5)perpLine(o,dirS(SO4,SL));
+ if(st>=5){arrow(ctx,o,l,'#2471a3',3.4,13);line(ctx,b,l,COL.c,1.6,[3,4]);lab(ctx,'l',l,14,-8,{size:18})}
+ if(st===6){perpLine(cc,dirS(SC,SN),260);perpLine(l,dirS(SL,SN))}
+ if(st>=6){arrow(ctx,cc,n,C5,3,12);arrow(ctx,l,n,C6,3,12);arrow(ctx,o,n,'#1e8449',3.4,13);lab(ctx,'n',n,16,8,{size:18})}
+ if(st===7){perpLine(l,dirS(SL,SM));perpLine(n,dirS(SN,SM))}
+ if(st>=7){tri(ctx,[l,n,m],'rgba(26,106,154,.13)');line(ctx,l,m,C6,2);line(ctx,n,m,C6,2);arrow(ctx,o,m,COL.ink,3.6,13);lab(ctx,'m',m,-14,-10,{size:18})}
+ tx(ctx,'polígono: 1 cuadro = 20 mm/s',w-12,h-12,{size:14,color:'#6b7891',align:'right'})}};
+
+/* pie: V_M tangente a la trayectoria */
+figs.pie={anim:1,draw(c){const {ctx,w,h}=c;const v=view(-12,124,-112,24,w,h,18);grid(ctx,v,-12,124,-112,24,10);const t=PIE.play?(60+T*40)%360:60;const r=qsolve(t);const p=leg(ctx,v,r,{path:1,lw:4,ls:15});
+ arrow(ctx,p.M,v.P(add(r.M,sc(r.VM,.22))),COL.ink,3.6,13);arrow(ctx,p.L,v.P(add(r.L,sc(r.VL,.22))),'#2471a3',3,11);arrow(ctx,p.N,v.P(add(r.N,sc(r.VN,.22))),'#1e8449',3,11);
+ mt(ctx,`θ_2 = ${Math.round(t)}° · V_M = ${qlen(r.VM).toFixed(1)} mm/s`,16,24,{size:18,bg:'#fff'});
+ tx(ctx,'V_M siempre es tangente a la trayectoria del pie',w-14,h-14,{size:14,color:'#6b7891',align:'right'})}};
+const PIE={play:false};
+
+/* centros instantáneos (lazo 1) */
+figs.ci={draw(c,st){const {ctx,w,h}=c;const r=Q60;const v=view(-16,52,-6,44,w,h,20);grid(ctx,v,-16,52,-6,44,5);const P=v.P;
+ const O2=P([0,0]),O4=P([20,0]),A=P(r.A),B=P(r.B);const I24=[-11.634,0],I13=[22.187,38.428];
+ if(st>=5){line(ctx,O2,P(I13),'#9aa6b8',1.6,[6,5]);line(ctx,O4,P(I13),'#9aa6b8',1.6,[6,5])}
+ if(st>=6){line(ctx,P([-16,0]),O4,'#9aa6b8',1.6,[6,5]);line(ctx,P(I24),B,'#9aa6b8',1.6,[6,5])}
+ line(ctx,O2,O4,COL.d,4);line(ctx,O2,A,COL.a,6);line(ctx,A,B,COL.b,6);line(ctx,O4,B,COL.c,6);ground(ctx,O2,10);ground(ctx,O4,10);[O2,O4,A,B].forEach(p=>pin(ctx,p,5));
+ const ic=(p,s,dx,dy,col='#1e8449')=>{dot(ctx,P(p),6,col);mt(ctx,s,P(p)[0]+dx,P(p)[1]+dy,{size:17,color:col,bg:'#fff',align:'center'})};
+ if(st>=1)ic([0,0],'I_{12}',-28,10);if(st>=2)ic(r.A,'I_{23}',-30,-10);if(st>=3)ic(r.B,'I_{34}',26,-12);if(st>=4)ic([20,0],'I_{14}',28,10);
+ if(st>=5)ic(I13,'I_{13}',0,-20,ORA);if(st>=6)ic(I24,'I_{24}',0,-20,ORA);
+ if(st>=7){const y=P([0,-3.5])[1];line(ctx,[P(I24)[0],y],[O2[0],y],ORA,1.6);mt(ctx,'11.63',(P(I24)[0]+O2[0])/2,y+14,{size:15,color:ORA,align:'center'});line(ctx,[P(I24)[0],y+28],[O4[0],y+28],'#6b7891',1.4);mt(ctx,'31.63',(P(I24)[0]+O4[0])/2,y+42,{size:15,color:'#6b7891',align:'center'});
+  mt(ctx,'I_{13}A = 34.37',(A[0]+P(I13)[0])/2-60,(A[1]+P(I13)[1])/2,{size:15,color:ORA,bg:'#fff',align:'center'})}
+ const msg=['','I₁₂: pasador O₂','I₂₃: pasador A','I₃₄: pasador B','I₁₄: pasador O₄','Kennedy: I₁₃ = recta I₁₂I₂₃ ∩ recta I₁₄I₃₄','Kennedy: I₂₄ = recta I₁₂I₁₄ ∩ recta I₂₃I₃₄','I₂₄ fuera de O₂O₄ → ω₄ mismo sentido que ω₂'][Math.min(st,7)];
+ if(msg){box(ctx,12,10,Math.min(w-24,560),36);tx(ctx,msg,22,28,{size:16,w:600})}}};
+
+/* simulación */
+const SIM={t:60,play:false};
+figs.sim={anim:1,draw(c){const {ctx,w,h}=c;if(SIM.play)SIM.t=(SIM.t+0.6)%360;const t=Math.round(SIM.t*2)/2;const r=qsolve(t);const lw=w*.5;const v=view(-12,124,-112,24,lw,h,14);grid(ctx,v,-12,124,-112,24,10);const p=leg(ctx,v,r,{path:1,lw:3.6,ls:14});
+ arrow(ctx,p.A,v.P(add(r.A,sc(r.VA,.2))),COL.a,2.6,10);arrow(ctx,p.M,v.P(add(r.M,sc(r.VM,.2))),COL.ink,3,11);
+ // gráfica de ω vs θ2
+ const gx=lw+40,gw=w-lw-60,gy=40,gh=h*.5;ctx.save();ctx.strokeStyle='#cbd6e2';ctx.strokeRect(gx,gy,gw,gh);ctx.restore();const Y=wv=>gy+gh/2-wv/8*gh/2,X=th=>gx+th/360*gw;line(ctx,[gx,Y(0)],[gx+gw,Y(0)],'#9aa6b8',1);
+ [['w3',COL.b],['w4',COL.c],['w5',C5],['w6',C6]].forEach(([k,col])=>{ctx.save();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();for(let th=0;th<=360;th+=4){const s=qsolve(th%360);const y=Y(s[k]);th?ctx.lineTo(X(th),y):ctx.moveTo(X(th),y)}ctx.stroke();ctx.restore()});
+ line(ctx,[X(t),gy],[X(t),gy+gh],COL.a,1.6,[4,4]);tx(ctx,'ω (rad/s) vs θ₂',gx,gy-14,{size:14,w:700});
+ [['ω₃',COL.b],['ω₄',COL.c],['ω₅',C5],['ω₆',C6]].forEach(([s,col],i)=>tx(ctx,s,gx+gw-150+i*38,gy-14,{size:15,w:700,color:col}));
+ const ry=gy+gh+30;const rd=[['θ₂',t.toFixed(1)+'°'],['ω₃',r.w3.toFixed(3)],['ω₄',r.w4.toFixed(3)],['ω₅',r.w5.toFixed(3)],['ω₆',r.w6.toFixed(3)],['V_B',qlen(r.VB).toFixed(2)],['V_L',qlen(r.VL).toFixed(2)],['V_N',qlen(r.VN).toFixed(2)],['V_M (pie)',qlen(r.VM).toFixed(2)]];
+ rd.forEach(([k,s],i)=>{const col=i%2,row=Math.floor(i/2);tx(ctx,k,gx+col*gw/2,ry+row*30,{size:17,color:'#6b7891'});tx(ctx,s,gx+col*gw/2+gw/2-20,ry+row*30,{size:18,w:700,align:'right'})})}};
+
+/* práctica: otros ángulos */
+const PR={t2:90,show:false};
+figs.prac={draw(c){const {ctx,w,h}=c;const r=qsolve(PR.t2);const v=view(-12,124,-112,24,w,h,16);grid(ctx,v,-12,124,-112,24,10);const p=leg(ctx,v,r,{path:1,lw:4,ls:15});
+ arcA(ctx,p.O2,v.k*5,0,((PR.t2%360)+360)%360*D,COL.a,2);mt(ctx,`θ_2 = ${PR.t2}°`,p.O2[0]+v.k*6,p.O2[1]-v.k*6,{size:17,color:COL.a,bg:'#fff'});
+ if(PR.show){[['VA','A',COL.a],['VB','B',COL.c],['VC','C',ORA],['VL','L','#2471a3'],['VN','N','#1e8449'],['VM','M',COL.ink]].forEach(([k,pt,col])=>arrow(ctx,p[pt],v.P(add(r[pt],sc(r[k],.15))),col,3,11))}}};
+function qrows(T2){const r=qsolve(T2),f=(x,n=3)=>(Math.abs(x)<5e-4&&n>=3?0:x).toFixed(n),sen=x=>x>=0?'↺':'↻',q=v=>(qlen(v)/20).toFixed(2);
+ const t2=T2*D,a=QP.a,b=QP.AB,c=QP.c,d=QP.d,K1=d/a,K2=d/c,K3=(a*a-b*b+c*c+d*d)/(2*a*c),K4=d/b,K5=(c*c-d*d-a*a-b*b)/(2*a*b),ct=Math.cos(t2),st=Math.sin(t2),
+  A=ct-K1-K2*ct+K3,B=-2*st,C=K1-(K2+1)*ct+K3,Dd=ct-K1+K4*ct+K5,E=-2*st,F=K1+(K4-1)*ct+K5,q4=Math.sqrt(Math.max(0,B*B-4*A*C)),q3=Math.sqrt(Math.max(0,E*E-4*Dd*F));
+ const ndg=x=>((x%360)+540)%360-180,th4=qang(qsub(r.B,r.O4)),th3=qang(qsub(r.B,r.A)),cand=[-1,1].map(s=>ndg(2*Math.atan((-B+s*q4)/(2*A))/D)),sgs=Math.abs(ndg(cand[0]-th4))<Math.abs(ndg(cand[1]-th4))?'−':'+';
+ const th5=qang(qsub(r.N,r.C)),th6=qang(qsub(r.N,r.L)),dv=qsub(r.VL,r.VC),e5=[Math.cos(th5*D),Math.sin(th5*D)],e6=[Math.cos(th6*D),Math.sin(th6*D)],s65=Math.sin((th6-th5)*D);
+ const i24=r.A[0]-r.A[1]*(r.B[0]-r.A[0])/(r.B[1]-r.A[1]),den=ct*Math.sin(th4*D)-st*Math.cos(th4*D),rr=d*Math.sin(th4*D)/den,I13=[rr*ct,rr*st],i13A=Math.abs(rr-a);
+ const pol=v=>`${f(qlen(v))}∠${f(qang(v),2)}°`,cx=v=>`${f(v[0])} ${v[1]<0?'−':'+'} j${f(Math.abs(v[1]))}`;
+ return {r,f,sen,q,K1,K2,K3,K4,K5,A,B,C,Dd,E,F,q4,q3,sgs,th3,th4,th5,th6,dv,e5,e6,s65,i24,I13,i13A,pol,cx}}
+function prUpdate(){const el=document.getElementById('prRes');if(!el)return;const z=qrows(PR.t2),r=z.r,f=z.f;
+ el.innerHTML=PR.show?`<b>θ₂ = ${PR.t2}°</b><br>θ₃ = ${f(z.th3,2)}° · θ₄ = ${f(z.th4,2)}°<br>ω₃ = ${f(r.w3)} ${z.sen(r.w3)} · ω₄ = ${f(r.w4)} ${z.sen(r.w4)}<br>ω₅ = ${f(r.w5)} ${z.sen(r.w5)} · ω₆ = ${f(r.w6)} ${z.sen(r.w6)}<br>V<sub>A</sub> = ${f(qlen(r.VA))} · V<sub>B</sub> = ${f(qlen(r.VB))}<br>V<sub>C</sub> = ${f(qlen(r.VC))} · V<sub>L</sub> = ${f(qlen(r.VL))}<br>V<sub>N</sub> = ${f(qlen(r.VN))} mm/s<br><b>V<sub>M</sub> = ${f(qlen(r.VM))} mm/s</b><br>I₂₄ = (${f(z.i24,2)}; 0)`
+  :`<b>θ₂ = ${PR.t2}°</b><br>Hallar θ₃, θ₄, ω₃…ω₆, V<sub>B</sub>, V<sub>C</sub>, V<sub>L</sub>, V<sub>N</sub> y V<sub>M</sub>.<br><span class="small">Misma pata · 60 rpm ↺.</span>`;
+ const b=document.getElementById('prShow');if(b)b.textContent=PR.show?'Ocultar respuesta':'Mostrar respuesta'}
+const ANS_ANGLES=[60,30,90,120,180,240,300];
+function ANS_CUSTOM(g){const z=qrows(g),r=z.r,f=z.f,q=z.q,sen=x=>x>=0?'antihorario ↺':'horario ↻';
+ const row=(k,v)=>`<div class="r"><span>${k}</span><b>${v}</b></div>`,sec=(t,h)=>`<h5>${t}</h5>${h}`;
+ return sec('Datos',row('a = D · d','10 · 20 mm')+row('ABC','18 · 28 · 43')+row('O₄BL','17 · 48 · 64')+row('CN · LNM','54 · 24 · 59 · 68')+row('ω₂ = 2π(60)/60',f(QW2)+' rad/s ↺')+row('Grübler · Grashof','1 GDL · 30 < 35 ✓'))+
+ sec('Posición lazo 1 (Norton)',row('K₁ · K₂ · K₃',`${f(z.K1,4)} · ${f(z.K2,4)} · ${f(z.K3,4)}`)+row('K₄ · K₅',`${f(z.K4,4)} · ${f(z.K5,4)}`)+row('A · B · C',`${f(z.A,4)} · ${f(z.B,4)} · ${f(z.C,4)}`)+row('D · E · F',`${f(z.Dd,4)} · ${f(z.E,4)} · ${f(z.F,4)}`)+
+  row('√(B²−4AC) · √(E²−4DF)',`${f(z.q4,4)} · ${f(z.q3,4)}`)+row('θ₄ = 2 arctg',`(${f(-z.B,4)} ${z.sgs} ${f(z.q4,4)}) / ${f(2*z.A,4)}`)+row('θ₃ = 2 arctg',`(${f(-z.E,4)} ${z.sgs} ${f(z.q3,4)}) / ${f(2*z.Dd,4)}`)+row('θ₃ · θ₄',`${f(z.th3,2)}° · ${f(z.th4,2)}°`))+
+ sec('Coordenadas (mm)',['A','B','C','L','N','M'].map(k=>row(k,`(${f(r[k][0])}; ${f(r[k][1])})`)).join('')+row('θ₅ (CN) · θ₆ (LN)',`${f(z.th5,2)}° · ${f(z.th6,2)}°`))+
+ sec('Polígono (1 cuadro = 20 mm/s)',row('V_A = aω₂',`${f(qlen(r.VA))} → ${q(r.VA)} cuadros`)+row('V_BA (ab)',`${f(qlen(r.VBA))} → ${q(r.VBA)}`)+row('V_B (ob)',`${f(qlen(r.VB))} → ${q(r.VB)}`)+
+  row('ω₃ = V_BA/18',`${f(Math.abs(r.w3))} ${sen(r.w3)}`)+row('ω₄ = V_B/17',`${f(Math.abs(r.w4))} ${sen(r.w4)}`)+row('V_C (oc)',`${f(qlen(r.VC))} → ${q(r.VC)}`)+row('V_L = ω₄·48 (ol)',`${f(qlen(r.VL))} → ${q(r.VL)}`)+
+  row('V_NC (cn)',`${f(qlen(r.VNC))} → ${q(r.VNC)}`)+row('V_NL (ln)',`${f(qlen(r.VNL))} → ${q(r.VNL)}`)+row('V_N (on)',`${f(qlen(r.VN))} → ${q(r.VN)}`)+
+  row('ω₅ = V_NC/54',`${f(Math.abs(r.w5))} ${sen(r.w5)}`)+row('ω₆ = V_NL/24',`${f(Math.abs(r.w6))} ${sen(r.w6)}`)+row('V_M (om) pie',`${f(qlen(r.VM))} → ${q(r.VM)}`))+
+ sec('Analítico',row('ω₃ = aω₂/b · sen(θ₄−θ₂)/sen(θ₃−θ₄)',f(r.w3))+row('ω₄ = aω₂/c · sen(θ₂−θ₃)/sen(θ₄−θ₃)',f(r.w4))+row('ΔV = V_L − V_C',z.cx(z.dv))+
+  row('ω₅ = ΔV·e₆ / (54 sen(θ₆−θ₅))',`${f(qdot(z.dv,z.e6))}/(54·${f(z.s65,4)}) = ${f(r.w5)}`)+row('ω₆ = ΔV·e₅ / (24 sen(θ₆−θ₅))',`${f(qdot(z.dv,z.e5))}/(24·${f(z.s65,4)}) = ${f(r.w6)}`)+
+  ['VA','VBA','VB','VC','VL','VNC','VNL','VN','VM'].map(k=>row(k.replace(/^V/,'V_'),`${z.cx(r[k])} = ${z.pol(r[k])}`)).join(''))+
+ sec('Centros instantáneos (lazo 1)',row('C = 6(5)/2','15 centros')+row('I₂₄',`(${f(z.i24)}; 0) ${z.i24<0||z.i24>20?'fuera → mismo sentido':'entre pivotes → contrario'}`)+row('ω₄ = ω₂·I₂₄I₁₂/I₂₄I₁₄',`${f(QW2*Math.abs(z.i24)/Math.abs(z.i24-20))}`)+row('I₁₃',`(${f(z.I13[0])}; ${f(z.I13[1])})`)+row('ω₃ = V_A/I₁₃A',`${f(qlen(r.VA))}/${f(z.i13A)} = ${f(qlen(r.VA)/z.i13A)}`))}
+
+/* ================= navegación ================= */
+const PRAC=document.body.classList.contains('practica');
+const stage=document.getElementById('stage'),slides=[...document.querySelectorAll('.slide')],N=slides.length;
+let cur=0,step=0;
+slides.forEach((s,i)=>{if(!s.classList.contains('nofoot')){const f=document.createElement('footer');f.className='f';f.innerHTML=`<span>Alan Javier Quispe Paucara · <b>Análisis de velocidad</b> · MEC-235 Mecanismos · UMSA</span><span>${s.dataset.sec||''} · ${i+1} / ${N}</span>`;s.appendChild(f)}});
+const notes=document.getElementById('notes');
+const navEl=document.getElementById('nav');
+function fit(){const on=PRAC&&notes.style.display!=='none';const stk=on&&innerHeight>innerWidth*0.75;document.body.classList.toggle('stk',stk);
+ if(stk){const s=innerWidth/1600,hS=s*900;stage.style.left=(innerWidth/2)+'px';stage.style.top=(hS/2)+'px';stage.style.transform=`translate(-50%,-50%) scale(${s})`;
+  Object.assign(notes.style,{top:hS+'px',left:'0',width:'auto',right:'0',bottom:'0'});Object.assign(navEl.style,{right:'10px',top:'auto',bottom:'12px'});return}
+ const nw=on?Math.round(Math.min(430,innerWidth*0.36)):0;const W=innerWidth-nw;const s=Math.min(W/1600,innerHeight/900);stage.style.left=(W/2)+'px';stage.style.top=(innerHeight/2)+'px';stage.style.transform=`translate(-50%,-50%) scale(${s})`;
+ if(on)Object.assign(notes.style,{top:'0',left:'auto',right:'0',bottom:'0',width:nw+'px'});
+ Object.assign(navEl.style,{right:(on?nw+14:14)+'px',top:'12px',bottom:'auto'})}
+addEventListener('resize',()=>{fit();redraw()});fit();
+const maxStep=s=>{let m=+(s.dataset.steps||0);s.querySelectorAll('[data-s]').forEach(e=>m=Math.max(m,+e.dataset.s));return m};
+function redraw(){const s=slides[cur];s.querySelectorAll('canvas[data-fig]').forEach(cv=>{const f=figs[cv.dataset.fig];if(f&&!f.anim){const c=prep(cv);if(c)try{f.draw(c,step)}catch(e){console.error(cv.dataset.fig,e)}}})}
+function showNotes(){if(!PRAC)return;const s=slides[cur],n=s.querySelector('.nota'),ms=maxStep(s);
+ notes.innerHTML=`<h4>Diapositiva ${cur+1} / ${N}</h4><div class="t">${s.dataset.title}</div>${ms?`<div class="stpn">Paso ${step} de ${ms} · → para revelar</div>`:''}${n?n.innerHTML:'<p>Sin notas.</p>'}`}
+function applyStep(){slides[cur].querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('vis',+e.dataset.s<=step));redraw();showNotes()}
+function go(i,st=0){i=Math.max(0,Math.min(N-1,i));slides[cur].classList.remove('on');cur=i;step=st;slides[cur].classList.add('on');applyStep();
+ document.getElementById('prog').style.width=((cur+1)/N*100)+'%';try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+ if(!slides[cur].querySelector('#msView'))MS.play=false;
+ document.querySelectorAll('#ovg button').forEach((b,j)=>b.classList.toggle('cur',j===cur))}
+function next(){if(step<maxStep(slides[cur])){step++;applyStep()}else if(cur<N-1)go(cur+1,0)}
+function prev(){if(step>0){step--;applyStep()}else if(cur>0)go(cur-1,maxStep(slides[cur-1]))}
+const ovg=document.getElementById('ovg');slides.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`<span>${i+1}</span>${s.dataset.title}`;b.onclick=()=>{go(i,maxStep(s));document.getElementById('ov').classList.remove('on')};ovg.appendChild(b)});
+const ov=document.getElementById('ov'),blank=document.getElementById('blank');
+function fs(){if(!document.fullscreenElement){const r=document.documentElement.requestFullscreen;if(r)r.call(document.documentElement)}else document.exitFullscreen()}
+addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA')return;
+ const onMS=!!slides[cur].querySelector('#msView');const k=e.key;
+ const anE=document.getElementById('ans');if(anE){if(anE.classList.contains('on')){if(['Escape','r','R'].includes(k))anE.classList.remove('on');return}if(k==='r'||k==='R'){anE.classList.add('on');ansShow(anE.dataset.g?+anE.dataset.g:60);return}}
+ if(blank.classList.contains('on')&&!['b','B','.'].includes(k)){blank.classList.remove('on');e.preventDefault();return}
+ if(ov.classList.contains('on')&&(k==='Escape'||k==='m'||k==='M')){ov.classList.remove('on');return}
+ if((k===' '&&onMS)||k==='p'||k==='P'){if(onMS){MS.play=!MS.play;e.preventDefault()}return}
+ if(['ArrowRight','PageDown','Enter',' ','ArrowDown'].includes(k)){next();e.preventDefault()}
+ else if(['ArrowLeft','PageUp','Backspace','ArrowUp'].includes(k)){prev();e.preventDefault()}
+ else if(k==='Home')go(0);else if(k==='End')go(N-1);
+ else if(k==='f'||k==='F')fs();
+ else if(k==='b'||k==='B'||k==='.')blank.classList.toggle('on');
+ else if(k==='m'||k==='M'||k==='Escape')ov.classList.toggle('on');
+ else if((k==='n'||k==='N')&&PRAC){notes.style.display=notes.style.display==='none'?'':'none';fit();redraw()}
+});
+document.getElementById('nvP').onclick=prev;document.getElementById('nvN').onclick=next;document.getElementById('nvM').onclick=()=>ov.classList.toggle('on');document.getElementById('nvF').onclick=fs;
+/* deslizar para avanzar (celular / tableta) */
+let tS=null;
+addEventListener('touchstart',e=>{if(e.touches.length!==1){tS=null;return}const t=e.touches[0],el=e.target;
+ if(el.closest&&el.closest('#msVP,#msTL,input,select,textarea,#ans,#ov,button'))tS=null;else tS={x:t.clientX,y:t.clientY,t:performance.now()}},{passive:true});
+addEventListener('touchend',e=>{if(!tS)return;const t=e.changedTouches[0],dx=t.clientX-tS.x,dy=t.clientY-tS.y,dt=performance.now()-tS.t;tS=null;
+ if(dt<900&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){if(blank.classList.contains('on')){blank.classList.remove('on');return}dx<0?next():prev()}},{passive:true});
+if(matchMedia('(hover: none)').matches)document.getElementById('help').textContent='Desliza ← para avanzar · → para volver';
+/* respuestas rápidas (solo práctica) */
+if(PRAC){const ab=document.createElement('button');ab.id='ansBtn';ab.textContent='Respuestas';document.body.appendChild(ab);
+ const an=document.createElement('div');an.id='ans';an.innerHTML='<div class="ah"><b>Respuestas rápidas</b><button id="ansX" aria-label="Cerrar">✕</button></div><div class="chs"></div><div id="ansB"></div>';document.body.appendChild(an);
+ const chs=an.querySelector('.chs');(typeof ANS_ANGLES!=='undefined'?ANS_ANGLES:[60,30,90,120,150,300]).forEach(g=>{const b=document.createElement('button');b.textContent=g===60?'60° (defensa)':g+'°';b.dataset.g=g;b.onclick=()=>ansShow(g);chs.appendChild(b)});
+ ab.onclick=()=>{an.classList.add('on');ansShow(an.dataset.g?+an.dataset.g:60)};document.getElementById('ansX').onclick=()=>an.classList.remove('on');
+ if(/respuestas/i.test(location.hash)){an.classList.add('on');ansShow(60)}}
+function ansShow(g){const an=document.getElementById('ans');an.dataset.g=g;an.querySelectorAll('.chs button').forEach(b=>b.classList.toggle('on',+b.dataset.g===g));if(typeof ANS_CUSTOM==='function'){document.getElementById('ansB').innerHTML=ANS_CUSTOM(g);return}
+ const a=6.29,b=40,c=20,d=44.28,w2=2*Math.PI*126/60,R=Math.PI/180,t2=g*R,f=(x,n=3)=>(Math.abs(x)<5e-4&&n>=3?0:x).toFixed(n),dg=x=>(x/R),
+  K1=d/a,K2=d/c,K3=(a*a-b*b+c*c+d*d)/(2*a*c),K4=d/b,K5=(c*c-d*d-a*a-b*b)/(2*a*b),ct=Math.cos(t2),st=Math.sin(t2),
+  A=ct-K1-K2*ct+K3,B=-2*st,C=K1-(K2+1)*ct+K3,Dd=ct-K1+K4*ct+K5,E=-2*st,F=K1+(K4-1)*ct+K5,
+  q4=Math.sqrt(B*B-4*A*C),q3=Math.sqrt(E*E-4*Dd*F),t4=2*Math.atan((-B-q4)/(2*A)),t3=2*Math.atan((-E-q3)/(2*Dd)),
+  s42=Math.sin(t4-t2),s34=Math.sin(t3-t4),s23=Math.sin(t2-t3),w3=a*w2/b*s42/s34,w4=a*w2/c*s23/Math.sin(t4-t3),
+  pv=(m,t)=>[-m*Math.sin(t),m*Math.cos(t)],VA=pv(a*w2,t2),VBA=pv(b*w3,t3),VB=pv(c*w4,t4),VM=pv(c/2*w4,t4),
+  mag=v=>Math.hypot(v[0],v[1]),an2=v=>Math.atan2(v[1],v[0])/R,cx=v=>`${f(v[0])} ${v[1]<0?'−':'+'} j${f(Math.abs(v[1]))} = ${f(mag(v))}∠${f(an2(v),2)}°`,
+  Ax=a*ct,Ay=a*st,Bx=d+c*Math.cos(t4),By=c*Math.sin(t4),sen=x=>x>=0?'antihorario ↺':'horario ↻',
+  i24=Ax-Ay*(Bx-Ax)/(By-Ay),den=Math.cos(t2)*Math.sin(t4)-Math.sin(t2)*Math.cos(t4),r13=(d*Math.sin(t4))/den,I13=[r13*ct,r13*st],i13A=Math.abs(r13-a),i13B=Math.hypot(I13[0]-Bx,I13[1]-By),
+  nd=x=>((dg(x)%360)+540)%360-180,oA=g,aA=180-g+dg(t3),bB=dg(t4)-dg(t3),o4=180-dg(t4),q=x=>f(x/20,2);
+ const row=(k,v)=>`<div class="r"><span>${k}</span><b>${v}</b></div>`,sec=(t,h)=>`<h5>${t}</h5>${h}`;
+ document.getElementById('ansB').innerHTML=
+  sec('Datos',row('ω₂ = 2π(126)/60',f(w2)+' rad/s ↺')+row('Configuración','abierta (signo −)'))+
+  sec('a) Posición (Norton)',row('K₁ · K₂ · K₃',`${f(K1,4)} · ${f(K2,4)} · ${f(K3,4)}`)+row('K₄ · K₅',`${f(K4,4)} · ${f(K5,4)}`)+
+   row('A · B · C',`${f(A,4)} · ${f(B,4)} · ${f(C,4)}`)+row('D · E · F',`${f(Dd,4)} · ${f(E,4)} · ${f(F,4)}`)+
+   row('B²−4AC  →  √',`${f(B*B-4*A*C)}  →  ${f(q4,4)}`)+row('E²−4DF  →  √',`${f(E*E-4*Dd*F)}  →  ${f(q3,4)}`)+
+   row('θ₄ = 2 arctg',`(${f(-B,4)} − ${f(q4,4)}) / ${f(2*A,4)}`)+row('θ₃ = 2 arctg',`(${f(-E,4)} − ${f(q3,4)}) / ${f(2*Dd,4)}`)+
+   row('θ₃',f(nd(t3),2)+'°')+row('θ₄',f(nd(t4),2)+'°')+
+   row('Ô₂ · Â',`${f(oA,2)}° · ${f(aA,2)}°`)+row('B̂ = μ · Ô₄',`${f(bB,2)}° · ${f(o4,2)}°`)+
+   row('A (x; y)',`(${f(Ax)}; ${f(Ay)})`)+row('B (x; y)',`(${f(Bx)}; ${f(By)})`))+
+  sec('b) y c) Polígono (1 cuadro = 20 mm/s)',row('V_A = aω₂',`${f(mag(VA))} mm/s → ${q(mag(VA))} cuadros`)+row('V_BA (ab)',`${f(mag(VBA))} mm/s → ${q(mag(VBA))} cuadros`)+
+   row('V_B (ob)',`${f(mag(VB))} mm/s → ${q(mag(VB))} cuadros`)+row('ω₃ = V_BA / b',`${f(mag(VBA))}/40 = ${f(Math.abs(w3))} rad/s ${sen(w3)}`)+row('ω₄ = V_B / c',`${f(mag(VB))}/20 = ${f(Math.abs(w4))} rad/s ${sen(w4)}`))+
+  sec('Norton velocidades',row('aω₂/b · aω₂/c',`${f(a*w2/b,4)} · ${f(a*w2/c,4)}`)+row('sen(θ₄−θ₂)',`${f(s42,4)}  [${f(nd(t4-t2),2)}°]`)+row('sen(θ₃−θ₄)',`${f(s34,4)}  [${f(nd(t3-t4),2)}°]`)+
+   row('sen(θ₂−θ₃)',`${f(s23,4)}  [${f(nd(t2-t3),2)}°]`)+row('ω₃',f(w3)+' rad/s')+row('ω₄',f(w4)+' rad/s')+
+   row('V_A',cx(VA))+row('V_BA',cx(VBA))+row('V_B',cx(VB))+row('d) V_M (c/2 = 10)',cx(VM)))+
+  sec('e) Centros instantáneos',row('C = n(n−1)/2','6 centros')+row('I₂₄ (x; 0)',`(${f(i24)}; 0) ${i24<0||i24>d?'fuera → mismo sentido':'entre pivotes → sentido contrario'}`)+
+   row('ω₄/ω₂ = I₂₄I₁₂ / I₂₄I₁₄',`${f(Math.abs(i24),2)} / ${f(Math.abs(i24-d),2)} = ${f(Math.abs(i24)/Math.abs(i24-d),4)}`)+row('ω₄',`${f(Math.abs(i24)/Math.abs(i24-d)*w2)} rad/s`)+
+   row('I₁₃ (x; y)',Math.abs(den)<1e-6?'∞ (O₂A ∥ O₄B)':`(${f(I13[0])}; ${f(I13[1])})`)+row('I₁₃A · I₁₃B',`${f(i13A)} · ${f(i13B)}`)+row('ω₃ = V_A / I₁₃A',`${f(mag(VA))}/${f(i13A)} = ${f(mag(VA)/i13A)} rad/s`))}
+blank.onclick=()=>blank.classList.remove('on');
+document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{PR.t2=+b.dataset.pr;PR.show=false;document.querySelectorAll('[data-pr]').forEach(x=>x.classList.toggle('on',x===b));prUpdate();redraw()});
+const prB=document.getElementById('prShow');if(prB)prB.onclick=()=>{PR.show=!PR.show;prUpdate();redraw()};prUpdate();
+const help=document.getElementById('help');help.classList.add('on');setTimeout(()=>help.classList.remove('on'),6000);
+
+let lastT=performance.now();
+function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;T+=dt;
+ const s=slides[cur];
+ s.querySelectorAll('canvas[data-fig]').forEach(cv=>{const f=figs[cv.dataset.fig];if(f&&f.anim){const c=prep(cv);if(c)try{f.draw(c,step)}catch(e){console.error(cv.dataset.fig,e)}}});
+ if(s.querySelector('#msView')){if(MS.play)MS.t=(MS.t+dt*MS.spd)%TT;try{msDraw()}catch(e){console.error('ms',e)}}
+ requestAnimationFrame(loop)}
+const h0=parseInt(location.hash.slice(1));go(isFinite(h0)?h0-1:0);requestAnimationFrame(loop);
+function setProto(){if(typeof PROTO_SRC==='string')document.querySelectorAll('img[data-proto]').forEach(im=>{if(!im.src)im.src=PROTO_SRC})}
+addEventListener('DOMContentLoaded',setProto);addEventListener('load',setProto);
+</script>
+</body>
+</html>

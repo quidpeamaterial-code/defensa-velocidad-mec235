@@ -1,0 +1,86 @@
+% =========================================================
+% PORTADA DE LA DEFENSA · misma composición que ../solucionario/portada.tex
+% =========================================================
+\clearpage
+\thispagestyle{empty}
+\begingroup
+\definecolor{CoverNavy}{HTML}{141632}
+\definecolor{CoverBeigeBottom}{HTML}{DEBF8A}
+\definecolor{CoverTitle}{HTML}{031635}
+\definecolor{CoverGold}{HTML}{C0B085}
+\definecolor{CoverOffWhite}{HTML}{F7F7F5}
+\definecolor{CoverBeigeMid}{HTML}{E9D9AF}
+\setlength{\LeftBandW}{0.26\paperwidth}
+
+\begin{tikzpicture}[remember picture,overlay]
+	\shade[top color=CoverOffWhite, middle color=CoverBeigeMid, bottom color=CoverBeigeBottom]
+	(current page.south west) rectangle (current page.north east);
+	\fill[CoverNavy] (current page.south west) rectangle ([xshift=\LeftBandW]current page.north west);
+	\shade[left color=white, right color=CoverBeigeMid, opacity=0.35]
+	([xshift=\LeftBandW]current page.south west) rectangle ([xshift=\LeftBandW+7mm]current page.north west);
+
+	% plano técnico tenue: un cuatro barras a escala y su polígono
+	\coordinate (BP) at ([xshift=0.60\paperwidth,yshift=0.22\paperheight]current page.south west);
+	\begin{scope}[rotate around={-10:(BP)}, opacity=0.40, draw=white, line width=0.55pt]
+		\draw (BP) circle (9.6cm); \draw (BP) circle (6.8cm);
+		\draw ($(BP)+(-12cm,0)$) -- ($(BP)+(12cm,0)$);
+		\draw ($(BP)+(0,-10cm)$) -- ($(BP)+(0,10cm)$);
+		\foreach \a in {15,30,...,165}{\draw (BP) ++(\a:6.8cm) circle (1.3mm);}
+		\begin{scope}[shift={(BP)}, scale=0.11]
+			\draw[line width=1.2pt] (-30,-20) -- (14.28,-20) -- (4.94,-2.32) -- (-33.15,-14.55) -- cycle;
+		\end{scope}
+	\end{scope}
+
+	\node[anchor=north west, text=white] at ([xshift=0.045\paperwidth-0.5cm,yshift=-0.09\paperheight]current page.north west)
+	{{\CoverScriptFont\fontsize{16}{18}\selectfont Presenta:}};
+	\node[anchor=north west, text=CoverGold] at ([xshift=0.045\paperwidth-0.5cm,yshift=-0.135\paperheight]current page.north west)
+	{{\CoverTitleFont\fontsize{19}{21}\selectfont\bfseries Alan Javier}};
+	\node[anchor=north west, text=CoverGold] at ([xshift=0.043\paperwidth-0.5cm,yshift=-0.175\paperheight]current page.north west)
+	{{\CoverTitleFont\fontsize{19}{21}\selectfont\bfseries Quispe Paucara}};
+	\node[anchor=north west, text=white] at ([xshift=0.045\paperwidth-0.5cm,yshift=-0.235\paperheight]current page.north west)
+	{{\CoverScriptFont\fontsize{16}{18}\selectfont Docente:}};
+	\node[anchor=north west, text=CoverGold] at ([xshift=0.045\paperwidth-0.5cm,yshift=-0.275\paperheight]current page.north west)
+	{\begin{minipage}{0.22\paperwidth}\CoverTitleFont\fontsize{19}{21}\selectfont\bfseries Ing. Gustavo\\ Michell\end{minipage}};
+	\node[anchor=north west, text=white, align=left] at ([xshift=0.045\paperwidth-0.5cm,yshift=-0.39\paperheight]current page.north west)
+	{{\CoverScriptFont\fontsize{16}{18}\selectfont Fecha:}\\[2pt]{\CoverTitleFont\fontsize{14}{16}\selectfont\color{CoverGold} La Paz, diciembre 2026}};
+
+	\node[anchor=west, text=white] at ([xshift=0.07\paperwidth,yshift=0.40\paperheight]current page.south west)
+	{{\CoverScriptFont\fontsize{30}{34}\selectfont byquid}};
+
+	\node[anchor=north west, text=black, opacity=0.18] at ([xshift=\LeftBandW+0.074\paperwidth,yshift=0.405\paperheight]current page.south west)
+	{{\CoverTitleFont\fontsize{46}{50}\selectfont MECANISMOS}};
+	\node[anchor=north west, text=CoverTitle] at ([xshift=\LeftBandW+0.07\paperwidth,yshift=0.41\paperheight]current page.south west)
+	{{\CoverTitleFont\fontsize{46}{50}\selectfont MECANISMOS}};
+	\node[anchor=north west, text=CoverTitle, opacity=0.85, align=left] at ([xshift=\LeftBandW+0.07\paperwidth,yshift=0.33\paperheight]current page.south west)
+	{\begin{minipage}{0.62\paperwidth}\CoverTitleFont\fontsize{18}{22}\selectfont
+		Defensa de tema: \textbf{Análisis de velocidad}\\[4pt]
+		\fontsize{13}{17}\selectfont Problema resuelto: velocidades de un seis barras Watt II\\
+		pata de un robot cuadrúpedo de un solo motor\end{minipage}};
+	\node[anchor=north west, text=CoverTitle, opacity=0.75, align=left, font=\CoverTitleFont\fontsize{11.5}{15}\selectfont]
+	at ([xshift=\LeftBandW+0.07\paperwidth,yshift=0.215\paperheight]current page.south west)
+	{Universidad Mayor de San Andrés · Facultad de Ingeniería\\ Ing. Mecánica · Ing. Mecatrónica};
+	\node[anchor=south east, text=CoverTitle, opacity=0.85] at ([xshift=-0.05\paperwidth,yshift=0.06\paperheight]current page.south east)
+	{{\CoverTitleFont\fontsize{18}{20}\selectfont MEC-235}};
+\end{tikzpicture}
+
+\begin{tikzpicture}[remember picture,overlay]
+	\begin{scope}[shift={([xshift=-0.36\paperwidth,yshift=-0.13\paperheight]current page.north east)}, scale=0.085, line cap=round]
+		\draw[CoverTitle!25, dashed, line width=0.8pt] plot[smooth cycle] coordinates {(83.5,-86.0)(68.0,-95.6)(53.7,-101.6)(42.6,-104.4)(35.2,-105.3)(31.1,-104.9)(29.7,-103.8)(30.3,-102.2)(32.4,-100.1)(35.8,-97.7)(40.1,-94.9)(45.4,-91.9)(51.6,-88.6)(58.7,-84.9)(66.3,-80.8)(74.2,-76.1)(81.5,-71.0)(87.5,-65.8)(92.0,-61.2)(94.7,-57.5)(96.1,-55.0)(96.7,-53.2)(97.2,-52.1)(98.1,-51.1)(99.7,-50.0)(101.9,-48.8)(104.7,-47.5)(107.6,-46.0)(110.5,-44.6)(113.0,-43.7)(114.8,-43.5)(115.6,-44.7)(115.0,-47.9)(112.3,-53.8)(106.7,-62.8)(97.0,-74.2)};
+		\fill[ColB!15] (5,8.660) -- (20.966,16.973) -- (47.989,9.641) -- cycle;
+		\fill[ColC!12] (20,0) -- (20.966,16.973) -- (36.162,-45.197) -- cycle;
+		\fill[ColA!10] (36.162,-45.197) -- (60.061,-42.993) -- (29.710,-103.843) -- cycle;
+		\draw[CoverTitle!60, line width=1pt, dashed] (0,0) -- (20,0);
+		\draw[ColB, line width=2.2pt] (5,8.660) -- (20.966,16.973) -- (47.989,9.641);
+		\draw[ColC, line width=2.2pt] (20.966,16.973) -- (20,0) -- (36.162,-45.197);
+		\draw[orange, line width=2.2pt] (47.989,9.641) -- (60.061,-42.993);
+		\draw[ColD, line width=2.2pt] (36.162,-45.197) -- (60.061,-42.993) -- (29.710,-103.843) -- cycle;
+		\draw[ColA, line width=2.6pt] (0,0) -- (5,8.660);
+		\foreach \p in {(0,0),(20,0),(5,8.660),(20.966,16.973),(47.989,9.641),(36.162,-45.197),(60.061,-42.993)}{\filldraw[fill=white, draw=CoverTitle, line width=0.8pt] \p circle (1.1);}
+		\fill[CoverTitle] (29.710,-103.843) circle (1.3);
+	\end{scope}
+	\node[anchor=north east, font=\ByqSans\fontsize{7.5}{9}\selectfont, text=CoverTitle, opacity=0.7]
+	at ([xshift=-0.03\paperwidth,yshift=-0.13\paperheight-9.6cm]current page.north east)
+	{Pata de seis barras (diseño propio basado en Encinas, Nina y Panigrahi, 2026)};
+\end{tikzpicture}
+\endgroup
+\clearpage

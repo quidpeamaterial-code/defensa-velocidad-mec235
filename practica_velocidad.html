@@ -1252,10 +1252,10 @@ if(matchMedia('(hover: none)').matches)document.getElementById('help').textConte
 /* respuestas rápidas (solo práctica) */
 if(PRAC){const ab=document.createElement('button');ab.id='ansBtn';ab.textContent='Respuestas';document.body.appendChild(ab);
  const an=document.createElement('div');an.id='ans';an.innerHTML='<div class="ah"><b>Respuestas rápidas</b><button id="ansX" aria-label="Cerrar">✕</button></div><div class="chs"></div><div id="ansB"></div>';document.body.appendChild(an);
- const chs=an.querySelector('.chs');[60,30,90,120,150,300].forEach(g=>{const b=document.createElement('button');b.textContent=g===60?'60° (defensa)':g+'°';b.dataset.g=g;b.onclick=()=>ansShow(g);chs.appendChild(b)});
+ const chs=an.querySelector('.chs');(typeof ANS_ANGLES!=='undefined'?ANS_ANGLES:[60,30,90,120,150,300]).forEach(g=>{const b=document.createElement('button');b.textContent=g===60?'60° (defensa)':g+'°';b.dataset.g=g;b.onclick=()=>ansShow(g);chs.appendChild(b)});
  ab.onclick=()=>{an.classList.add('on');ansShow(an.dataset.g?+an.dataset.g:60)};document.getElementById('ansX').onclick=()=>an.classList.remove('on');
  if(/respuestas/i.test(location.hash)){an.classList.add('on');ansShow(60)}}
-function ansShow(g){const an=document.getElementById('ans');an.dataset.g=g;an.querySelectorAll('.chs button').forEach(b=>b.classList.toggle('on',+b.dataset.g===g));
+function ansShow(g){const an=document.getElementById('ans');an.dataset.g=g;an.querySelectorAll('.chs button').forEach(b=>b.classList.toggle('on',+b.dataset.g===g));if(typeof ANS_CUSTOM==='function'){document.getElementById('ansB').innerHTML=ANS_CUSTOM(g);return}
  const a=6.29,b=40,c=20,d=44.28,w2=2*Math.PI*126/60,R=Math.PI/180,t2=g*R,f=(x,n=3)=>(Math.abs(x)<5e-4&&n>=3?0:x).toFixed(n),dg=x=>(x/R),
   K1=d/a,K2=d/c,K3=(a*a-b*b+c*c+d*d)/(2*a*c),K4=d/b,K5=(c*c-d*d-a*a-b*b)/(2*a*b),ct=Math.cos(t2),st=Math.sin(t2),
   A=ct-K1-K2*ct+K3,B=-2*st,C=K1-(K2+1)*ct+K3,Dd=ct-K1+K4*ct+K5,E=-2*st,F=K1+(K4-1)*ct+K5,
