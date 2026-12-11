@@ -269,6 +269,26 @@ body.stk #notes .bd::before,body.stk #notes .q::before{font-size:10px}
 #notes .fx *{white-space:normal!important}
 #notes .fx th m,#notes .fx th{color:#fff}
 #notes .fx table.tb{display:block;overflow-x:auto;font-size:15px!important}
+/* celular: diapositiva completa en texto grande */
+#notes .fx{font-size:21px}
+#notes .fx,#notes .fx *{grid-template-columns:1fr!important}
+#notes .fx .cols,#notes .fx .cards,#notes .fx .route,#notes .fx .strip,#notes .fx .roles,#notes .fx .pz,#notes .fx .qa,#notes .fx .stack,#notes .fx .chips{display:flex!important;flex-direction:column;gap:8px!important;align-items:stretch}
+#notes .fx .chips{flex-direction:row;flex-wrap:wrap}
+#notes .fx>*,#notes .fx .stack>*{flex:none!important}
+#notes .fx .card p,#notes .fx .role span,#notes .fx .route span.d,#notes .fx details p{font-size:19px!important;color:#2d3850}
+#notes .fx h2,#notes .fx h3{font-size:22px}
+#notes .fx details summary{font-size:19px}
+#notes .fx details[open] p{display:block}
+#notes .fx .ref p{font-size:17px!important;text-indent:0;padding-left:0}
+#notes details.mas{background:none!important;border:0!important;border-top:1px solid #27365e!important;border-radius:0;padding:6px 0 0}
+#notes details.mas summary{color:#8fd3ff!important;font-size:15px!important;font-weight:600}
+#notes details.mas p,#notes details.mas li{color:#e8edf6!important}
+#notes details.mas m{color:#fff!important}
+#notes .fx .role{display:block!important;padding:8px 10px!important}
+#notes .fx .role .n{display:inline-flex!important;width:28px!important;height:28px!important;font-size:15px!important;margin:0 6px 0 0!important;vertical-align:middle}
+#notes .fx .role b{display:inline}
+#notes .fx .role>span:not(.n){display:block}
+#notes .fx .card,#notes .fx .route>div{padding:8px 10px!important}
 </style>
 </head>
 <body>
@@ -1086,24 +1106,24 @@ function fit(){const on=PRAC&&notes.style.display!=='none';const stk=on&&innerHe
  const nw=on?Math.round(Math.min(430,innerWidth*0.36)):0;const W=innerWidth-nw;const s=Math.min(W/1600,innerHeight/900);stage.style.left=(W/2)+'px';stage.style.top=(innerHeight/2)+'px';stage.style.transform=`translate(-50%,-50%) scale(${s})`;
  if(on)Object.assign(notes.style,{top:'0',left:'auto',right:'0',bottom:'0',width:nw+'px'});
  Object.assign(navEl.style,{right:(on?nw+14:14)+'px',top:'12px',bottom:'auto'})}
-addEventListener('resize',()=>{fit();redraw();if(typeof showNotes==='function')showNotes()});fit();
+addEventListener('resize',()=>{fit();if(isStk()&&step<maxStep(slides[cur])){step=maxStep(slides[cur]);applyStep()}else{redraw();if(typeof showNotes==='function')showNotes()}});fit();
 const maxStep=s=>{let m=+(s.dataset.steps||0);s.querySelectorAll('[data-s]').forEach(e=>m=Math.max(m,+e.dataset.s));return m};
 function redraw(){const s=slides[cur];s.querySelectorAll('canvas[data-fig]').forEach(cv=>{const f=figs[cv.dataset.fig];if(f&&!f.anim){const c=prep(cv);if(c)try{f.draw(c,step)}catch(e){console.error(cv.dataset.fig,e)}}})}
-const FXSEL='.eq,.eqs,.res,.ok,.info,.hoja,.stp,table.tb,.pz,.vt,.warn';
-function fxPanel(s){const els=[...s.querySelectorAll('.body *')].filter(e=>e.matches(FXSEL)&&!e.parentElement.closest(FXSEL)&&!e.closest('.nota,details,.fig'));
- let h='';els.forEach(e=>{if(e.matches('[data-s]:not(.vis)'))return;const c=e.cloneNode(true);c.querySelectorAll('[data-s]:not(.vis),canvas,button,input').forEach(x=>x.remove());c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));if(c.textContent.trim())h+=c.outerHTML});
- return h?'<div class="fx">'+h+'</div>':''}
+const isStk=()=>document.body.classList.contains('stk');
+function fxPanel(s){const bd=s.querySelector('.body');if(!bd)return'';const c=bd.cloneNode(true);
+ c.querySelectorAll('.fig,canvas,button,input,.prbar,.nota,figure').forEach(x=>x.remove());c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+ if(!c.textContent.trim())return'';c.className='fx';c.removeAttribute('style');return c.outerHTML}
 function showNotes(){if(!PRAC)return;const s=slides[cur],n=s.querySelector('.nota'),ms=maxStep(s);
  if(document.body.classList.contains('stk')){const c=n?n.cloneNode(true):document.createElement('div');const keep=[...c.querySelectorAll('.say,.bd')].map(e=>{e.remove();return e.outerHTML}).join('');const rest=c.innerHTML.trim();
-  notes.innerHTML=`<h4>${cur+1} / ${N} · ${s.dataset.title}${ms?` · paso ${step}/${ms}`:''}</h4>${fxPanel(s)}${keep}${rest?`<details class="mas"><summary>Más notas</summary>${rest}</details>`:''}`;return}
+  notes.innerHTML=`<h4>${cur+1} / ${N} · ${s.dataset.title}</h4>${fxPanel(s)}${keep}${rest?`<details class="mas"><summary>Más notas</summary>${rest}</details>`:''}`;return}
  notes.innerHTML=`<h4>Diapositiva ${cur+1} / ${N}</h4><div class="t">${s.dataset.title}</div>${ms?`<div class="stpn">Paso ${step} de ${ms} · → para revelar</div>`:''}${n?n.innerHTML:'<p>Sin notas.</p>'}`}
 function applyStep(){slides[cur].querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('vis',+e.dataset.s<=step));redraw();showNotes()}
-function go(i,st=0){i=Math.max(0,Math.min(N-1,i));slides[cur].classList.remove('on');cur=i;step=st;slides[cur].classList.add('on');applyStep();
+function go(i,st=0){i=Math.max(0,Math.min(N-1,i));if(isStk())st=maxStep(slides[i]);slides[cur].classList.remove('on');cur=i;step=st;slides[cur].classList.add('on');applyStep();
  document.getElementById('prog').style.width=((cur+1)/N*100)+'%';try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
  if(!slides[cur].querySelector('#msView'))MS.play=false;
  document.querySelectorAll('#ovg button').forEach((b,j)=>b.classList.toggle('cur',j===cur))}
-function next(){if(step<maxStep(slides[cur])){step++;applyStep()}else if(cur<N-1)go(cur+1,0)}
-function prev(){if(step>0){step--;applyStep()}else if(cur>0)go(cur-1,maxStep(slides[cur-1]))}
+function next(){if(isStk()){if(cur<N-1)go(cur+1);return}if(step<maxStep(slides[cur])){step++;applyStep()}else if(cur<N-1)go(cur+1,0)}
+function prev(){if(isStk()){if(cur>0)go(cur-1);return}if(step>0){step--;applyStep()}else if(cur>0)go(cur-1,maxStep(slides[cur-1]))}
 const ovg=document.getElementById('ovg');slides.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`<span>${i+1}</span>${s.dataset.title}`;b.onclick=()=>{go(i,maxStep(s));document.getElementById('ov').classList.remove('on')};ovg.appendChild(b)});
 const ov=document.getElementById('ov'),blank=document.getElementById('blank');
 function fs(){if(!document.fullscreenElement){const r=document.documentElement.requestFullscreen;if(r)r.call(document.documentElement)}else document.exitFullscreen()}
